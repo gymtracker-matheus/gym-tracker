@@ -1,0 +1,449 @@
+{
+ "projeto": "GYM TRACKER V1",
+ "revisao": "R002-P01",
+ "build": "R002-P01-20261208141329",
+ "gerado_em": "08/12/2026 14:13",
+ "base_href": "/gym-tracker/",
+ "publica": true,
+ "simbolos_removidos_bytes": 7529589,
+ "grupos": {
+  "core": {
+   "arquivos": 117,
+   "bytes": 7650183
+  },
+  "renderer": {
+   "arquivos": 13,
+   "bytes": 51332957
+  },
+  "lib": {
+   "arquivos": 473,
+   "bytes": 27102116
+  },
+  "optional": {
+   "arquivos": 568,
+   "bytes": 7158196
+  }
+ },
+ "urls_externas_encontradas": {
+  "http://.css": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://.jpg": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://An": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://Descriptionrelatively": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://In": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://UA-Compatible": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://according": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://addEventListenerresponsible": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://applicationslink": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://ator": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://cript": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://dictionaryperceptionrevolutionfoundationpx": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://encoding": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://familiar": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://html4": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://i": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://imEnglish": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://interested": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://interpreted": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://iparticipation": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://link": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://mathematicsmargin-top": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://navigation": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://ns.adobe.com": [
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "http://option": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://purl.org": [
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "http://px": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://s": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://site": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://staticsuggested": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://style": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://w": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://whether": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www-": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.C": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.a": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.css": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.hortcut": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.icon": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.interpretation": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.language": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.style": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.text-decoration": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.unicode.org": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "gt_build_info.json"
+  ],
+  "http://www.w3.org": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.wencodeURIComponent": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://www.years": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "http://xt": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "https://aIn": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "https://api.flutter.dev": [
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "https://developer.mozilla.org": [
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "https://docs.flutter.dev": [
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "https://flutter.dev": [
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "https://fonts.gstatic.com": [
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "https://github.com": [
+   "flutter.js",
+   "flutter_bootstrap.js",
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "https://ko-fi.com": [
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "https://pub.dev": [
+   "gt_build_info.json",
+   "main.dart.js",
+   "main.dart.wasm"
+  ],
+  "https://was": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "https://www.World": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ],
+  "https://www.gstatic.com": [
+   "flutter.js",
+   "flutter_bootstrap.js",
+   "gt_build_info.json"
+  ],
+  "https://www.recent": [
+   "canvaskit/canvaskit.wasm",
+   "canvaskit/chromium/canvaskit.wasm",
+   "canvaskit/skwasm.wasm",
+   "canvaskit/skwasm_heavy.wasm",
+   "canvaskit/wimp.wasm"
+  ]
+ },
+ "privacidade_ocorrencias": []
+}
