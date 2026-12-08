@@ -1,0 +1,28 @@
+# Ferramentas e referências locais (grandes / reproduzíveis)
+/ferramentas/
+/referencia/
+/entregas/
+/publicacao/
+
+# Saídas de build do Flutter
+app/build/
+app/.dart_tool/
+app/**/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/**/pubspec_overrides.yaml
+
+# Dados pessoais — nunca versionar nem publicar
+/dados/pessoais/
+*.backup.json
+*.gymmane
+*backup*.zip
+exportacoes/
+fotos/
+gym-tracker-backup*.json
+gymmane-backup*
+
+# Sistema
+Thumbs.db
+desktop.ini
+*.log

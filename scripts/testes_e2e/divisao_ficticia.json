@@ -1,0 +1,30 @@
+{
+  "protocolo": "gym-tracker-ia",
+  "versao": "1.0.0-preliminar",
+  "tipo": "planejamento",
+  "observacao": "Divisão FICTÍCIA usada apenas nos testes automatizados. Não representa treinos reais.",
+  "dados": {
+    "divisao": {
+      "id": "div-ficticia-e2e",
+      "nome": "Divisão fictícia (teste)",
+      "dias": [
+        {"dia_semana": 1, "ficha_id": "fic-1"},
+        {"dia_semana": 2, "ficha_id": "fic-2"},
+        {"dia_semana": 3, "ficha_id": "fic-3"},
+        {"dia_semana": 4, "ficha_id": "fic-4"},
+        {"dia_semana": 5, "ficha_id": "fic-5"},
+        {"dia_semana": 6, "ficha_id": "fic-6"},
+        {"dia_semana": 7, "ficha_id": "fic-7"}
+      ]
+    },
+    "fichas": [
+      {"id": "fic-1", "nome": "Ficha Fictícia 1", "itens": []},
+      {"id": "fic-2", "nome": "Ficha Fictícia 2", "itens": []},
+      {"id": "fic-3", "nome": "Ficha Fictícia 3", "itens": []},
+      {"id": "fic-4", "nome": "Ficha Fictícia 4", "itens": []},
+      {"id": "fic-5", "nome": "Ficha Fictícia 5", "itens": []},
+      {"id": "fic-6", "nome": "Ficha Fictícia 6", "itens": []},
+      {"id": "fic-7", "nome": "Ficha Fictícia 7", "itens": []}
+    ]
+  }
+}

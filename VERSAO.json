@@ -1,0 +1,41 @@
+{
+  "projeto": "GYM TRACKER V1",
+  "revisao": "R002",
+  "canal": "experimental",
+  "data": "08/12/2026",
+  "descricao": "Personalizacao, experiencia mobile e preparacao da publicacao experimental",
+  "base": {
+    "repositorio": "https://github.com/InlitX/GymMane",
+    "commit": "363ff5e5a56169bdf5335bb75b16c151aa69258f",
+    "descricao_git": "v2.7.0-2-g363ff5e",
+    "versao_pubspec": "2.7.0+18",
+    "zip_original_sha256": "f15e942a5614895630d4141ca71041c95fdee78dc29e7aaac8ed6b4523029be9"
+  },
+  "ferramentas": {
+    "flutter": "3.41.9",
+    "dart": "3.11.5"
+  },
+  "homologada": false,
+  "build": "R002-20261208054648",
+  "build_gerada_em": "08/12/2026 05:46",
+  "base_href_publicacao": "/gym-tracker/",
+  "endereco_publico_previsto": "https://<usuario>.github.io/gym-tracker/ (nao publicado)",
+  "revisoes_anteriores": [
+    {
+      "revisao": "R000",
+      "tag": "R000",
+      "commit": "606e735",
+      "data": "07/12/2026",
+      "descricao": "Importacao, auditoria e prova de viabilidade do GymMane"
+    },
+    {
+      "revisao": "R001",
+      "tag": "R001",
+      "commit": "38f350d",
+      "data": "07/12/2026",
+      "build": "R001-20261207235954",
+      "descricao": "Fundacao PWA, persistencia (IndexedDB) e seguranca dos dados"
+    }
+  ],
+  "homologacao_pendente": "iPhone fisico (Safari / Tela de Inicio) - docs/R002/CHECKLIST_HOMOLOGACAO_IPHONE.md"
+}

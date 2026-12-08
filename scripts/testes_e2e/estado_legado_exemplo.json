@@ -1,0 +1,87 @@
+{
+ "profile": {
+  "name": "Exemplo fictício"
+ },
+ "units": "kg",
+ "rest": 90,
+ "sessions": [
+  {
+   "d": "2026-11-01T00:00:00.000",
+   "dur": 3600,
+   "ex": [
+    {
+     "id": "barbell-bench-press",
+     "n": "Supino",
+     "p": "chest",
+     "s": [
+      {
+       "r": 8,
+       "w": 60.0
+      },
+      {
+       "r": 6,
+       "w": 70.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "d": "2026-11-02T00:00:00.000",
+   "dur": 3600,
+   "ex": [
+    {
+     "id": "barbell-bench-press",
+     "n": "Supino",
+     "p": "chest",
+     "s": [
+      {
+       "r": 8,
+       "w": 60.0
+      },
+      {
+       "r": 6,
+       "w": 70.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "d": "2026-11-03T00:00:00.000",
+   "dur": 3600,
+   "ex": [
+    {
+     "id": "barbell-bench-press",
+     "n": "Supino",
+     "p": "chest",
+     "s": [
+      {
+       "r": 8,
+       "w": 60.0
+      },
+      {
+       "r": 6,
+       "w": 70.0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "routines": [
+  {
+   "id": "r-legado",
+   "n": "Ficha antiga (exemplo)",
+   "ex": [
+    "barbell-bench-press"
+   ]
+  }
+ ],
+ "bodyweight": [
+  {
+   "d": "2026-11-02T00:00:00.000",
+   "kg": 80.0
+  }
+ ]
+}
