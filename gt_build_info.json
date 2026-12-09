@@ -1,19 +1,19 @@
 {
  "projeto": "GYM TRACKER V1",
- "revisao": "R002-P01",
- "build": "R002-P01-20261208141329",
- "gerado_em": "08/12/2026 14:13",
+ "revisao": "R002-P02",
+ "build": "R002-P02-20261208233346",
+ "gerado_em": "08/12/2026 23:33",
  "base_href": "/gym-tracker/",
  "publica": true,
  "simbolos_removidos_bytes": 7529589,
  "grupos": {
   "core": {
    "arquivos": 117,
-   "bytes": 7650183
+   "bytes": 7657707
   },
   "renderer": {
    "arquivos": 13,
-   "bytes": 51332957
+   "bytes": 51348259
   },
   "lib": {
    "arquivos": 473,

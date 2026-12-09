@@ -20,6 +20,115 @@
   };
   var sessionActive = false, applying = false, reg = null, sentinel = null, wantWake = false;
 
+  // ---- Viewport estável (R002-P02) --------------------------------------------------------
+  // O Flutter 3.41 (modo página inteira) remove a <meta name="viewport"> da página e instala a
+  // sua, SEM viewport-fit=cover. No iPhone instalado (barra "black-translucent") a página abria
+  // em "cover" e passava a rodar em "auto" logo após a inicialização: a área segura, as medidas
+  // da janela e as coordenadas de toque deixavam de corresponder ao desenho.
+  // Aqui a tag final fica idêntica à inicial. O observador roda como microtarefa, na mesma
+  // tarefa em que o Flutter troca a tag, antes de qualquer desenho (o Flutter 3.50 passou a
+  // manter viewport-fit=cover da mesma forma).
+  var VIEWPORT = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+  var viewportFixes = 0;
+  function keepViewport() {
+    var metas = document.head ? document.head.querySelectorAll('meta[name="viewport"]') : [];
+    for (var i = 0; i < metas.length; i++) {
+      if (metas[i].getAttribute('content') !== VIEWPORT) {
+        metas[i].setAttribute('content', VIEWPORT);
+        viewportFixes++;
+      }
+    }
+  }
+  keepViewport();
+  if (window.MutationObserver && document.head) {
+    new MutationObserver(keepViewport).observe(document.head,
+      { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
+  }
+
+  // ---- Mensagens do Service Worker (R002-P02) -----------------------------------------------
+  // O plugin flutter_local_notifications_web instala navigator.serviceWorker.onmessage e trata
+  // TODA mensagem como clique de notificação. As mensagens de estado do Service Worker do
+  // GYM TRACKER ({type: ...}) chegavam a ele e, no Chromium (dart2wasm), geravam exceções não
+  // tratadas ("Uncaught Exception") a cada mensagem. O manipulador do plugin passa a receber só
+  // mensagens no formato de notificação ({id, payload, action}).
+  if (hasSW) {
+    try {
+      var swc = navigator.serviceWorker;
+      var desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(swc), 'onmessage');
+      if (desc && desc.set) {
+        var userHandler = null;
+        Object.defineProperty(swc, 'onmessage', {
+          configurable: true,
+          get: function () { return userHandler; },
+          set: function (fn) {
+            userHandler = fn;
+            desc.set.call(swc, typeof fn === 'function' ? function (e) {
+              var d = e && e.data;
+              if (d && typeof d === 'object' && !('type' in d) && 'payload' in d && 'action' in d) return fn.call(this, e);
+            } : fn);
+          }
+        });
+      }
+    } catch (e) { /* navegador sem suporte: segue sem filtro */ }
+  }
+
+  // ---- Rolagem do documento (R002-P02) ----------------------------------------------------
+  // O app inteiro é uma camada fixa. Se o iOS deixar o documento rolado (por exemplo, depois que
+  // o teclado fecha), o desenho e os toques se separam (flutter/flutter#115829). Fora da edição
+  // de texto, a rolagem volta a zero.
+  function editing() {
+    var a = document.activeElement;
+    return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
+  }
+  var scrollResets = 0;
+  function resetScroll() {
+    if (editing()) return;
+    var vv = window.visualViewport;
+    var se = document.scrollingElement || document.documentElement;
+    if (window.scrollX || window.scrollY || (se && se.scrollTop) || (vv && (vv.offsetTop > 0.5 || vv.pageTop > 0.5))) {
+      window.scrollTo(0, 0);
+      if (se) se.scrollTop = 0;
+      scrollResets++;
+    }
+  }
+  function soon() { setTimeout(resetScroll, 60); setTimeout(resetScroll, 400); }
+  window.addEventListener('scroll', soon, { passive: true });
+  document.addEventListener('focusout', soon, true);
+  window.addEventListener('pageshow', soon);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', soon);
+    window.visualViewport.addEventListener('scroll', soon);
+  }
+
+  // ---- Diagnóstico de toque (R002-P02) ----------------------------------------------------
+  // Guarda só o último toque (coordenadas, sem conteúdo) e as medidas da janela, para a tela
+  // "Diagnóstico de toque" comparar com a posição recebida pelo Flutter. Nada sai do aparelho.
+  var lastPointer = null;
+  window.addEventListener('pointerdown', function (e) {
+    lastPointer = {
+      type: e.pointerType, clientX: e.clientX, clientY: e.clientY, offsetX: e.offsetX, offsetY: e.offsetY,
+      target: e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '', t: Date.now()
+    };
+  }, { capture: true, passive: true });
+  function num(x) { return typeof x === 'number' ? Math.round(x * 100) / 100 : null; }
+  function viewportInfo() {
+    var vv = window.visualViewport;
+    var meta = document.querySelector('meta[name="viewport"]');
+    var fv = document.querySelector('flutter-view') || document.querySelector('flt-glass-pane');
+    var r = fv && fv.getBoundingClientRect ? fv.getBoundingClientRect() : null;
+    return {
+      ua: navigator.userAgent, standalone: state.standalone, dpr: window.devicePixelRatio,
+      screenW: screen.width, screenH: screen.height, innerW: window.innerWidth, innerH: window.innerHeight,
+      docW: document.documentElement.clientWidth, docH: document.documentElement.clientHeight,
+      vvW: vv ? num(vv.width) : null, vvH: vv ? num(vv.height) : null, vvTop: vv ? num(vv.offsetTop) : null,
+      vvScale: vv ? num(vv.scale) : null, scrollY: window.scrollY,
+      viewTop: r ? num(r.top) : null, viewH: r ? num(r.height) : null,
+      safeRaw: safeRaw, safeTop: state.safeTop, safeBottom: state.safeBottom, letterboxed: letterboxed,
+      viewport: meta ? meta.getAttribute('content') : '', viewportFixes: viewportFixes, scrollResets: scrollResets,
+      pointer: lastPointer
+    };
+  }
+
   function emit() {
     if (typeof window.gtPwaListener === 'function') {
       try { window.gtPwaListener(JSON.stringify(state)); } catch (e) { /* app ainda carregando */ }
@@ -89,7 +198,7 @@
   // "black-translucent" o app desenharia sob o relógio e a barra de início do iPhone.
   // Lê env(safe-area-inset-*) por um elemento de medição e repassa ao app.
   // Em testes, ?gt_safe=topo,direita,baixo,esquerda simula um iPhone.
-  var safeProbe = null;
+  var safeProbe = null, safeRaw = null, letterboxed = false;
   function measureSafe() {
     var sim = TEST_PARAMS && /[?&]gt_safe=([0-9.,]+)/.exec(location.search);
     var v;
@@ -105,6 +214,16 @@
       }
       var cs = getComputedStyle(safeProbe);
       v = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(function (x) { return parseFloat(x) || 0; });
+      safeRaw = v.slice();
+      // iOS 26+ instalado (WebKit 313800): o sistema às vezes já posiciona a página abaixo da
+      // barra de status (janela mais baixa que a tela pela altura da barra) e, mesmo assim,
+      // env(safe-area-inset-top) informa a barra: aplicar os dois dobraria a faixa superior.
+      // Decisão por medida, não por modelo: em retrato, se faltam na janela pelo menos os pixels
+      // da área superior, a página já está abaixo da barra.
+      var portrait = window.innerHeight >= window.innerWidth;
+      var screenH = Math.max(screen.width, screen.height);
+      letterboxed = state.standalone && portrait && v[0] > 0 && (screenH - window.innerHeight) >= v[0] - 1;
+      if (letterboxed) v[0] = 0;
     }
     var n = { safeTop: v[0] || 0, safeRight: v[1] || 0, safeBottom: v[2] || 0, safeLeft: v[3] || 0 };
     if (n.safeTop !== state.safeTop || n.safeRight !== state.safeRight || n.safeBottom !== state.safeBottom ||
@@ -114,9 +233,11 @@
   window.addEventListener('resize', measureSafe);
   window.addEventListener('orientationchange', function () { setTimeout(measureSafe, 300); });
   window.addEventListener('flutter-first-frame', measureSafe);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', measureSafe);
 
   window.gtPwa = {
     stateJson: function () { return JSON.stringify(state); },
+    viewportJson: function () { return JSON.stringify(viewportInfo()); },
     refreshStatus: function () { post({ type: 'STATUS' }); emit(); },
     checkForUpdate: function () {
       if (reg) reg.update().catch(function (e) { set({ updateError: 'verificação falhou (' + e + ')' }); });
