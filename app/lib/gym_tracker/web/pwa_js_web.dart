@@ -23,6 +23,17 @@ String? readState() {
   }
 }
 
+/// Medidas da janela e último toque vistos pelo navegador (gt_pwa.js), em JSON.
+String? viewportJson() {
+  final p = _pwa;
+  if (p == null) return null;
+  try {
+    return p.callMethod<JSString?>('viewportJson'.toJS)?.toDart;
+  } catch (_) {
+    return null;
+  }
+}
+
 void call(String method) {
   final p = _pwa;
   if (p == null) return;

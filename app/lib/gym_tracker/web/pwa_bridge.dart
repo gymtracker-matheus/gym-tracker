@@ -39,6 +39,9 @@ class PwaBridge extends ChangeNotifier {
   /// "Pronto para uso offline": SW ativo e todos os recursos essenciais confirmados no cache.
   bool get offlineReady => swActive && coreReady;
 
+  /// Medidas da janela e último toque (diagnóstico de toque). Null fora da web.
+  String? viewportJson() => kIsWeb ? js.viewportJson() : null;
+
   void init() {
     if (!kIsWeb) return;
     js.listen(_onState);

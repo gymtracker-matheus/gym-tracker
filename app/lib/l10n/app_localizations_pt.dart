@@ -5258,7 +5258,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get moveDown => 'Mover para baixo';
 
   @override
-  String get widgetNutritionOff => 'Ative Nutrição em Configurações ➔ Beta para usar este widget.';
+  String get widgetNutritionOff => 'Ative Nutrição em Configurações › Beta para usar este widget.';
 
   @override
   String get widgetPickShake => 'Escolha seu shake';
@@ -5874,7 +5874,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lowEndBody =>
-      'Sem desfoque tudo fica mais fluido. Podes voltar a ligá-lo em Definições → Geral.';
+      'Sem desfoque tudo fica mais fluido. Podes voltar a ligá-lo em Definições › Geral.';
 
   @override
   String get lowEndOff => 'Desligar desfoque';
@@ -6784,11 +6784,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get newExerciseHint => 'Só o nome é obrigatório. O resto ajuda, mas você pode adicionar depois.';
 
   @override
-  String get supportThanksTitle => 'Obrigado por estar aqui 🤍';
+  String get supportThanksTitle => 'Obrigado por estar aqui';
 
   @override
   String get supportThanksBody =>
-      'O GYM TRACKER é grátis e sempre será, sem anúncios e nada escondido.\n\nSe ele te ajuda a treinar, me pagar um café alegra o meu dia ☕\nE se não der, tudo bem: uma estrela no GitHub também ⭐';
+      'O GYM TRACKER é grátis e sempre será, sem anúncios e nada escondido.\n\nSe ele te ajuda a treinar, me pagar um café alegra o meu dia.\nE se não der, tudo bem: uma estrela no GitHub também ajuda.';
 
   @override
   String get perfSetting => 'Desempenho';
@@ -6843,7 +6843,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lowEndLiteBody =>
-      'O modo Econômico (sem desfoque, animações mais simples) rodará melhor no seu aparelho. Você pode mudar em Configurações ➔ Geral ➔ Desempenho.';
+      'O modo Econômico (sem desfoque, animações mais simples) rodará melhor no seu aparelho. Você pode mudar em Configurações › Geral › Desempenho.';
 
   @override
   String get lowEndLiteOn => 'Ativar modo Econômico';
@@ -7284,7 +7284,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onbSpeedMotionHint => 'Transições e telas que deslizam';
 
   @override
-  String get onbSpeedLater => 'Você pode alterar isso quando quiser em Configurações ➔ Geral ➔ Desempenho.';
+  String get onbSpeedLater => 'Você pode alterar isso quando quiser em Configurações › Geral › Desempenho.';
 
   @override
   String get notifSoundSetting => 'Sons de notificação';
@@ -7850,7 +7850,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sideRest => 'Descanso entre lados';
 
   @override
-  String get sideRestHint => 'Exercícios por lado: o primeiro ✓ encerra um lado';
+  String get sideRestHint => 'Exercícios por lado: a primeira série marcada encerra um lado';
 
   @override
   String get gfxCompat => 'Gráficos compatíveis';
@@ -8151,7 +8151,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String helpLbA(String option) {
-    return 'Sim. Durante o treino, abra o menu ⋯ do exercício e escolha “$option”.';
+    return 'Sim. Durante o treino, abra o menu de opções (três pontos) do exercício e escolha “$option”.';
   }
 
   @override
@@ -9460,4 +9460,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get progLevelMasteredBody => 'Top-level targets met. Keep building clean reps or add resistance.';
+
+  @override
+  String get rulerTypeValue => 'Digitar valor';
 }

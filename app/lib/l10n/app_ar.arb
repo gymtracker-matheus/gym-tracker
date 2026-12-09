@@ -2599,5 +2599,6 @@
   "dayTapHint": "اضغط على تمرين أو على الوقت لتصحيحه.",
   "forgotEndTitle": "نسيت الإنهاء؟",
   "forgotEndBody": "كانت آخر مجموعة لك عند {time}. إذا توقفت هناك، فأنهِ التمرين في ذلك الوقت لتكون المدة صحيحة.",
-  "forgotEndAction": "إنهاء عند {time}"
+  "forgotEndAction": "إنهاء عند {time}",
+  "rulerTypeValue": "اكتب القيمة"
 }

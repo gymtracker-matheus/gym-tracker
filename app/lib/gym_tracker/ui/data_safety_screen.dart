@@ -18,6 +18,7 @@ import '../revision.dart';
 import '../web/pwa_bridge.dart';
 import '../workout_guard.dart';
 import 'save_indicator.dart';
+import 'touch_diagnostics_screen.dart';
 
 String fmtBytes(int? b) {
   if (b == null) return '—';
@@ -372,5 +373,11 @@ class _DataSafetyScreenState extends State<DataSafetyScreen> {
                       padding: EdgeInsets.all(20), child: AboutScreen(embedded: true))))),
           child: const Text('Sobre e licenças'),
         ),
+        if (kIsWeb)
+          OutlinedButton(
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => const TouchDiagnosticsScreen())),
+            child: const Text('Diagnóstico de toque'),
+          ),
       ]);
 }

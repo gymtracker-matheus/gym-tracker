@@ -3,7 +3,8 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 
 import '../models/profile.dart';
 import '../services/local_store.dart';
@@ -105,9 +106,73 @@ bool migrateDefaultProfile(FitState f) {
 }
 
 void _registerTestHooks() {
-  SemanticsBinding.instance.ensureSemantics();
+  // ?gt_toque=1 (R002-P02): testes de toque com a acessibilidade DESLIGADA, como no iPhone.
+  // Com a árvore de acessibilidade ligada, os toques iriam para elementos DOM e não passariam
+  // pelo caminho real (canvas -> coordenadas -> hit test do Flutter).
+  if (Uri.base.queryParameters['gt_toque'] != '1') SemanticsBinding.instance.ensureSemantics();
   final pwa = PwaBridge.instance;
-  String ok([Object? v]) => jsonEncode({'ok': true, if (v != null) 'value': v});
+  String ok([Object? v]) => jsonEncode({'ok': true, 'value': ?v});
+
+  // Só LOCALIZA widgets (por texto ou chave) e diz se o centro deles recebe o toque no hit test
+  // do Flutter. Não aciona nada: o teste toca depois com eventos reais de toque.
+  pwa.registerTestHook('rects', (arg) {
+    final out = <Map<String, Object?>>[];
+    final binding = WidgetsBinding.instance;
+    final viewId = binding.platformDispatcher.implicitView?.viewId ?? 0;
+    void visit(Element e) {
+      final w = e.widget;
+      String? label;
+      if (w is Text) {
+        label = w.data ?? w.textSpan?.toPlainText();
+      } else if (w is RichText) {
+        label = w.text.toPlainText();
+      }
+      final k = w.key;
+      final keyStr = k is ValueKey ? '${k.value}' : null;
+      if ((label != null && label.trim() == arg) || keyStr == arg) {
+        final ro = e.renderObject;
+        if (ro is RenderBox && ro.attached && ro.hasSize) {
+          final o = ro.localToGlobal(Offset.zero);
+          final c = ro.localToGlobal(ro.size.center(Offset.zero));
+          final hit = HitTestResult();
+          binding.hitTestInView(hit, c, viewId);
+          out.add({
+            'x': o.dx, 'y': o.dy, 'w': ro.size.width, 'h': ro.size.height,
+            'hittable': hit.path.any((h) => identical(h.target, ro)),
+          });
+        }
+      }
+      e.visitChildren(visit);
+    }
+
+    binding.rootElement?.visitChildren(visit);
+    return jsonEncode(out);
+  });
+
+  // Só LÊ os textos exibidos sob o widget com a chave dada (ex.: relatório do diagnóstico de toque).
+  pwa.registerTestHook('texts', (arg) {
+    final out = <String>[];
+    void collect(Element e) {
+      final w = e.widget;
+      if (w is Text) {
+        final s = w.data ?? w.textSpan?.toPlainText();
+        if (s != null) out.add(s);
+      }
+      e.visitChildren(collect);
+    }
+
+    void find(Element e) {
+      final k = e.widget.key;
+      if (k is ValueKey && '${k.value}' == arg) {
+        collect(e);
+        return;
+      }
+      e.visitChildren(find);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(find);
+    return jsonEncode(out);
+  });
 
   pwa.registerTestHook('state', (_) {
     final s = fit.session;

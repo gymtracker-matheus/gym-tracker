@@ -190,6 +190,14 @@ void main() {
     for (final locale in AppLocalizations.supportedLocales) {
       final t = lookupAppLocalizations(locale);
       final body = t.supportThanksBody;
+      if (locale.languageCode == 'pt') {
+        // GYM TRACKER R002-P02: em pt-BR os emojis saíram (as fontes embutidas da web não os têm e
+        // apareciam como quadrados); a ordem café → estrela continua, por extenso.
+        expect(body.split('\n\n').length, 2, reason: '$locale: dois parágrafos');
+        expect(body.indexOf('café'), greaterThan(0), reason: '$locale');
+        expect(body.indexOf('estrela'), greaterThan(body.indexOf('café')), reason: '$locale');
+        continue;
+      }
       expect(t.supportThanksTitle, contains('🤍'), reason: '$locale');
       expect(body.split('\n\n').length, 2, reason: '$locale: dos párrafos');
       final coffee = body.indexOf('☕'), star = body.indexOf('⭐');

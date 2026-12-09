@@ -337,7 +337,7 @@ class GtPersistence {
   Future<void> _snapshotOnRevisionChange(StateRecord rec) async {
     final last = await backend.readMeta('appRevision');
     if (last != kGtRevision) {
-      if (last != null) await snapshot('atualizacao $last→$kGtRevision', text: rec.text);
+      if (last != null) await snapshot('atualizacao $last > $kGtRevision', text: rec.text);
       await backend.writeMeta('appRevision', kGtRevision);
     }
   }

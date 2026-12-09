@@ -2683,5 +2683,6 @@
   "scannerKicker": "Community-App · nicht Teil von GYM TRACKER",
   "scannerBody": "Scanne einen Barcode, um die Lebensmitteldaten abzurufen und zu überprüfen.",
   "scannerBody2": "Die App sucht online nach Produkten und ist deshalb eine eigenständige App.",
-  "scannerGet": "GYM TRACKER Scanner herunterladen"
+  "scannerGet": "GYM TRACKER Scanner herunterladen",
+  "rulerTypeValue": "Wert eingeben"
 }

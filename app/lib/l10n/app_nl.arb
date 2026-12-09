@@ -2599,5 +2599,6 @@
   "dayTapHint": "Tik op een oefening of de tijd om ze te corrigeren.",
   "forgotEndTitle": "Vergeten te stoppen?",
   "forgotEndBody": "Je laatste set was om {time}. Als je daar stopte, sluit de training dan op dat tijdstip af zodat de duur klopt.",
-  "forgotEndAction": "Afsluiten om {time}"
+  "forgotEndAction": "Afsluiten om {time}",
+  "rulerTypeValue": "Waarde typen"
 }

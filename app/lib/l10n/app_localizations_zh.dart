@@ -9073,6 +9073,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get progLevelMasteredBody => 'Top-level targets met. Keep building clean reps or add resistance.';
+
+  @override
+  String get rulerTypeValue => '输入数值';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -17659,4 +17662,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String forgotEndAction(String time) {
     return '在 $time 結束';
   }
+
+  @override
+  String get rulerTypeValue => '輸入數值';
 }

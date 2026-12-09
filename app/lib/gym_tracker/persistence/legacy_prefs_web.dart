@@ -71,8 +71,8 @@ List<QuarantinedPref> quarantineUndecodablePrefs(DateTime now, {bool removeOrigi
 /// Lista o que já está em quarentena (para mostrar na tela Dados e segurança).
 List<String> quarantinedKeys() {
   final ls = web.window.localStorage;
-  return [
-    for (var i = 0; i < ls.length; i++)
-      if (ls.key(i) case final k? when k.startsWith(kQuarantinePrefix)) k,
-  ];
+  return [for (var i = 0; i < ls.length; i++) ls.key(i)]
+      .whereType<String>()
+      .where((k) => k.startsWith(kQuarantinePrefix))
+      .toList();
 }

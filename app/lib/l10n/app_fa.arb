@@ -2599,5 +2599,6 @@
   "dayTapHint": "برای اصلاح، روی یک حرکت یا زمان بزن.",
   "forgotEndTitle": "یادت رفت تمام کنی؟",
   "forgotEndBody": "آخرین ستت ساعت {time} بود. اگر همان‌جا تمام کردی، تمرین را در همان ساعت تمام کن تا مدت درست باشد.",
-  "forgotEndAction": "پایان در {time}"
+  "forgotEndAction": "پایان در {time}",
+  "rulerTypeValue": "مقدار را بنویسید"
 }

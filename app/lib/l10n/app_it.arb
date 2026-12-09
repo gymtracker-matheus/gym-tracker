@@ -2599,5 +2599,6 @@
   "dayTapHint": "Tocca un esercizio o la durata per correggerli.",
   "forgotEndTitle": "Ti sei dimenticato di terminare?",
   "forgotEndBody": "La tua ultima serie è stata alle {time}. Se ti sei fermato lì, termina l'allenamento a quell'ora così la durata è giusta.",
-  "forgotEndAction": "Termina alle {time}"
+  "forgotEndAction": "Termina alle {time}",
+  "rulerTypeValue": "Digita il valore"
 }

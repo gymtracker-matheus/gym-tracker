@@ -3301,5 +3301,7 @@
   "@progLevelReadyBody": {"placeholders": {"currentLevel": {"type": "String"}}},
   "progLevelMasteredTitle": "{level} complete",
   "@progLevelMasteredTitle": {"placeholders": {"level": {"type": "String"}}},
-  "progLevelMasteredBody": "Top-level targets met. Keep building clean reps or add resistance."
+  "progLevelMasteredBody": "Top-level targets met. Keep building clean reps or add resistance.",
+  "rulerTypeValue": "Type a value",
+  "@rulerTypeValue": {"description": "Ruler picker: visible button that opens the number keyboard to type the value instead of dragging the ruler."}
 }

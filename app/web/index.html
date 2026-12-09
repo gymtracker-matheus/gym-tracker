@@ -4,7 +4,9 @@
   <!-- GYM TRACKER V1 — baseado no GymMane por InlitX (GPL-3.0) -->
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- R002-P02: o mesmo conteúdo que o Flutter instala, mais viewport-fit=cover, que o gt_pwa.js
+       mantém depois que o Flutter troca esta tag (sem isso, a página abre num modo e roda em outro). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="GYM TRACKER V1 — registro pessoal de treinos, offline e local. Baseado no GymMane por InlitX.">
   <meta name="theme-color" content="#101419">
   <meta name="color-scheme" content="dark light">

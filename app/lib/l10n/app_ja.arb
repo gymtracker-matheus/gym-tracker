@@ -2599,5 +2599,6 @@
   "dayTapHint": "種目か時間をタップして修正できます。",
   "forgotEndTitle": "終了し忘れましたか？",
   "forgotEndBody": "最後のセットは{time}でした。そこでやめたなら、その時刻でワークアウトを終えると時間が正しくなります。",
-  "forgotEndAction": "{time}に終了"
+  "forgotEndAction": "{time}に終了",
+  "rulerTypeValue": "値を入力"
 }

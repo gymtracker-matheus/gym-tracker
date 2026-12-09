@@ -2906,5 +2906,6 @@
   "@progLevelReadyBody": {"placeholders": {"currentLevel": {"type": "String"}}},
   "progLevelMasteredTitle": "{level} completado",
   "@progLevelMasteredTitle": {"placeholders": {"level": {"type": "String"}}},
-  "progLevelMasteredBody": "Objetivos del último nivel alcanzados. Sigue sumando repeticiones limpias o añade lastre."
+  "progLevelMasteredBody": "Objetivos del último nivel alcanzados. Sigue sumando repeticiones limpias o añade lastre.",
+  "rulerTypeValue": "Escribir valor"
 }

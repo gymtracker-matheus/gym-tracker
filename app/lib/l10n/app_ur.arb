@@ -2588,5 +2588,6 @@
   "dayTapHint": "درست کرنے کے لیے کسی ورزش یا وقت پر ٹیپ کریں۔",
   "forgotEndTitle": "ختم کرنا بھول گئے؟",
   "forgotEndBody": "آپ کا آخری سیٹ {time} پر تھا۔ اگر آپ وہیں رکے تھے تو ورزش اسی وقت ختم کریں تاکہ دورانیہ درست ہو۔",
-  "forgotEndAction": "{time} پر ختم کریں"
+  "forgotEndAction": "{time} پر ختم کریں",
+  "rulerTypeValue": "قدر لکھیں"
 }

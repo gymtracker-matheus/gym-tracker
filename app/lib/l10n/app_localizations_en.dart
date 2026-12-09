@@ -9393,4 +9393,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progLevelMasteredBody => 'Top-level targets met. Keep building clean reps or add resistance.';
+
+  @override
+  String get rulerTypeValue => 'Type a value';
 }

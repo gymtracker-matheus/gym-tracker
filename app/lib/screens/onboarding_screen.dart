@@ -15,6 +15,7 @@ import '../services/device_kind.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../models/profile.dart' show kDefaultName;
 import '../widgets/app_background.dart';
 import '../widgets/body_rulers.dart';
 import '../widgets/body_map.dart';
@@ -35,7 +36,9 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _page = PageController();
-  late final TextEditingController _name = TextEditingController();
+  // R002-P02: começa com o nome já salvo (nunca apaga um perfil existente).
+  late final TextEditingController _name = TextEditingController(
+      text: fit.profile.name == kDefaultName ? '' : fit.profile.name);
   final _at = ValueNotifier<int>(0);
 
   int get _index => _at.value;
@@ -95,7 +98,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onPage(int i) {
     FocusManager.instance.primaryFocus?.unfocus();
+    _saveName();
     _at.value = i;
+  }
+
+  // R002-P02: grava o nome ao sair da etapa (não só no fim), para não perdê-lo se o app fechar.
+  void _saveName() {
+    final typed = _name.text.trim();
+    if (typed.isNotEmpty && typed != fit.profile.name) fit.updateProfile(name: typed);
   }
 
   bool _finishing = false;

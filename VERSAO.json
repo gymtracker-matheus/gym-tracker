@@ -1,9 +1,9 @@
 {
   "projeto": "GYM TRACKER V1",
-  "revisao": "R002",
+  "revisao": "R002-P01",
   "canal": "experimental",
   "data": "08/12/2026",
-  "descricao": "Personalizacao, experiencia mobile e preparacao da publicacao experimental",
+  "descricao": "Publicacao experimental (GitHub Pages) e homologacao",
   "base": {
     "repositorio": "https://github.com/InlitX/GymMane",
     "commit": "363ff5e5a56169bdf5335bb75b16c151aa69258f",
@@ -16,10 +16,9 @@
     "dart": "3.11.5"
   },
   "homologada": false,
-  "build": "R002-20261208054648",
-  "build_gerada_em": "08/12/2026 05:46",
+  "build": "R002-P01-20261208141329",
+  "build_gerada_em": "08/12/2026 14:13",
   "base_href_publicacao": "/gym-tracker/",
-  "endereco_publico_previsto": "https://<usuario>.github.io/gym-tracker/ (nao publicado)",
   "revisoes_anteriores": [
     {
       "revisao": "R000",
@@ -35,7 +34,24 @@
       "data": "07/12/2026",
       "build": "R001-20261207235954",
       "descricao": "Fundacao PWA, persistencia (IndexedDB) e seguranca dos dados"
+    },
+    {
+      "revisao": "R002",
+      "tag": "R002",
+      "commit": "2d47964",
+      "data": "08/12/2026",
+      "build": "R002-20261208054648",
+      "descricao": "Personalizacao, experiencia mobile e preparacao da publicacao experimental"
     }
   ],
-  "homologacao_pendente": "iPhone fisico (Safari / Tela de Inicio) - docs/R002/CHECKLIST_HOMOLOGACAO_IPHONE.md"
+  "homologacao_pendente": "iPhone fisico (Safari / Tela de Inicio) - docs/R002-P01/CHECKLIST_HOMOLOGACAO_SIMPLIFICADO.md",
+  "build_commit": "080ea2c",
+  "build_publica": true,
+  "endereco_publico": "https://gymtracker-matheus.github.io/gym-tracker/",
+  "repositorio_publico": "https://github.com/gymtracker-matheus/gym-tracker",
+  "publicacao": {
+    "main": "4319b7b",
+    "gh-pages": "79a61e1",
+    "data": "08/12/2026"
+  }
 }

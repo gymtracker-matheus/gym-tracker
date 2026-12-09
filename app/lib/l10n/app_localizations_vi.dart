@@ -9273,4 +9273,7 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get progLevelMasteredBody =>
       'Bạn đã chạm mốc cấp cao nhất. Tiếp tục tăng số lần lặp chuẩn hoặc thêm tạ.';
+
+  @override
+  String get rulerTypeValue => 'Nhập giá trị';
 }

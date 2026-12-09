@@ -2599,5 +2599,6 @@
   "dayTapHint": "Stuknij ćwiczenie lub czas, żeby je poprawić.",
   "forgotEndTitle": "Zapomniałeś zakończyć?",
   "forgotEndBody": "Twoja ostatnia seria była o {time}. Jeśli tam skończyłeś, zakończ trening o tej godzinie, żeby czas trwania się zgadzał.",
-  "forgotEndAction": "Zakończ o {time}"
+  "forgotEndAction": "Zakończ o {time}",
+  "rulerTypeValue": "Wpisz wartość"
 }

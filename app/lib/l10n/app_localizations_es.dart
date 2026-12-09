@@ -9441,4 +9441,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get progLevelMasteredBody =>
       'Objetivos del último nivel alcanzados. Sigue sumando repeticiones limpias o añade lastre.';
+
+  @override
+  String get rulerTypeValue => 'Escribir valor';
 }

@@ -2599,5 +2599,6 @@
   "dayTapHint": "點按動作或時間即可修改。",
   "forgotEndTitle": "忘記結束了？",
   "forgotEndBody": "你的最後一組在 {time}。如果你在那時就停了，請在那個時間結束訓練，這樣時長才正確。",
-  "forgotEndAction": "在 {time} 結束"
+  "forgotEndAction": "在 {time} 結束",
+  "rulerTypeValue": "輸入數值"
 }

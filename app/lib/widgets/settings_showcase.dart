@@ -928,7 +928,7 @@ class LookShowcase extends StatelessWidget {
       w: 330,
       h: 104,
       child: Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final w in const ['Hola', 'Hello', 'Bonjour', 'Hallo', 'Ciao', 'Olá', 'Привет', '你好', 'مرحبا'])
+        for (final w in const ['Hola', 'Hello', 'Bonjour', 'Hallo', 'Ciao', 'Olá', 'Hej', 'Ahoj', 'Merhaba'])
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             decoration: BoxDecoration(color: gc.bgRaised, borderRadius: BorderRadius.circular(100)),
@@ -1027,7 +1027,7 @@ class LookShowcase extends StatelessWidget {
         ]),
       ],
       columns: [
-        _stack(20, [themes, units, text, _iconTile(gc, PhosphorIconsRegular.translate, 'A文', '', gc.accent),
+        _stack(20, [themes, units, text, _iconTile(gc, PhosphorIconsRegular.translate, 'Aa', '', gc.accent),
             _iconTile(gc, PhosphorIconsRegular.clock, '18:30', '24 h', gc.textSecondary),
             _toggleTile(gc, PhosphorIconsRegular.moon, true),
             _iconTile(gc, PhosphorIconsRegular.textAa, '1,3×', '', gc.textSecondary)]),

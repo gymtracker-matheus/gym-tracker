@@ -331,6 +331,14 @@ Future<double?> askRuler(
     builder: (sheet) => StatefulBuilder(
       builder: (sheet, setSheet) {
         final gc = sheet.gc;
+        // Digitar o valor no teclado numérico (ícone no topo e botão visível abaixo de Definir).
+        Future<void> typeIt() async {
+          final typed = await askNumber(sheet, title: title, initial: show(current), decimal: typedIsDecimal);
+          if (typed == null || !sheet.mounted) return;
+          if (typeFirst) fit.setTypeNumbers(true);
+          Navigator.of(sheet).pop(done(fit2(typed)));
+        }
+
         final reading = Ltr(child: Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -387,12 +395,7 @@ Future<double?> askRuler(
                   label: title,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () async {
-                      final typed = await askNumber(sheet, title: title, initial: show(current), decimal: typedIsDecimal);
-                      if (typed == null || !sheet.mounted) return;
-                      if (typeFirst) fit.setTypeNumbers(true);
-                      Navigator.of(sheet).pop(done(fit2(typed)));
-                    },
+                    onTap: typeIt,
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: Icon(PhosphorIconsRegular.keyboard, size: 20, color: gc.textSecondary),
@@ -419,6 +422,25 @@ Future<double?> askRuler(
               ],
               const SizedBox(height: 18),
               PrimaryButton(label: t.set, onTap: () => Navigator.of(sheet).pop(done(current))),
+              // R002-P02: entrada numérica direta, visível, como alternativa à régua.
+              Semantics(
+                button: true,
+                label: t.rulerTypeValue,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  key: const Key('gt-ruler-type'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: typeIt,
+                  child: SizedBox(
+                    height: 48,
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(PhosphorIconsRegular.numpad, size: 18, color: gc.textSecondary),
+                      const SizedBox(width: 8),
+                      Text(t.rulerTypeValue, style: AppTheme.f(14, weight: FontWeight.w600, color: gc.textSecondary)),
+                    ]),
+                  ),
+                ),
+              ),
               if (clearLabel != null)
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,

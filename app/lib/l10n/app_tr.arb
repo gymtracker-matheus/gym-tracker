@@ -2599,5 +2599,6 @@
   "dayTapHint": "Düzeltmek için bir egzersize ya da süreye dokun.",
   "forgotEndTitle": "Bitirmeyi mi unuttun?",
   "forgotEndBody": "Son setin {time} saatindeydi. Orada bıraktıysan, süre doğru olsun diye antrenmanı o saatte bitir.",
-  "forgotEndAction": "{time} saatinde bitir"
+  "forgotEndAction": "{time} saatinde bitir",
+  "rulerTypeValue": "Değeri yaz"
 }

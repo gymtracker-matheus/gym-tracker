@@ -2621,5 +2621,6 @@
   "progLevelReadyTitle": "Sẵn sàng lên {nextLevel}",
   "progLevelReadyBody": "Bạn đã đạt đủ mục tiêu của {currentLevel}. Hãy thử nâng cấp ở buổi tập tiếp theo.",
   "progLevelMasteredTitle": "Hoàn thành {level}",
-  "progLevelMasteredBody": "Bạn đã chạm mốc cấp cao nhất. Tiếp tục tăng số lần lặp chuẩn hoặc thêm tạ."
+  "progLevelMasteredBody": "Bạn đã chạm mốc cấp cao nhất. Tiếp tục tăng số lần lặp chuẩn hoặc thêm tạ.",
+  "rulerTypeValue": "Nhập giá trị"
 }

@@ -16543,6 +16543,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Top-level targets met. Keep building clean reps or add resistance.'**
   String get progLevelMasteredBody;
+
+  /// Ruler picker: visible button that opens the number keyboard to type the value instead of dragging the ruler.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a value'**
+  String get rulerTypeValue;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
