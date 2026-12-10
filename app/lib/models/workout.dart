@@ -87,7 +87,8 @@ enum PrKind {
 typedef PersonalRecord = ({String id, String name, PrKind kind, double best, double oneRm});
 
 class LoggedExercise {
-  LoggedExercise(this.id, this.name, this.primary, this.sets, {this.incline, this.kcal});
+  LoggedExercise(this.id, this.name, this.primary, this.sets,
+      {this.incline, this.kcal, this.eq, this.swappedFrom, this.plannedEq, this.reason, this.scope, this.slot});
   final String id;
   final String name;
   final String primary;
@@ -95,6 +96,15 @@ class LoggedExercise {
   double? incline;
   int? kcal;
   DateTime? on;
+
+  /// GYM TRACKER R003: aparelho usado; exercício e aparelho planejados (quando houve
+  /// substituição); motivo; escopo ('sessao' | 'ficha'); posição na ficha.
+  String? eq;
+  String? swappedFrom;
+  String? plannedEq;
+  String? reason;
+  String? scope;
+  String? slot;
 
   List<LoggedSet> get workingSets => sets.where((s) => s.counts).toList();
 
@@ -126,6 +136,12 @@ class LoggedExercise {
         's': sets.map((s) => s.toJson()).toList(),
         if (incline != null) 'g': incline,
         if (kcal != null) 'kc': kcal,
+        if (eq != null) 'eq': eq,
+        if (swappedFrom != null) 'sw': swappedFrom,
+        if (plannedEq != null) 'peq': plannedEq,
+        if (reason != null) 'mot': reason,
+        if (scope != null) 'esc': scope,
+        if (slot != null) 'sl': slot,
       };
   factory LoggedExercise.fromJson(Map<String, dynamic> j) => LoggedExercise(
         j['id'] as String,
@@ -134,6 +150,12 @@ class LoggedExercise {
         (j['s'] as List).map((e) => LoggedSet.fromJson(e as Map<String, dynamic>)).toList(),
         incline: (j['g'] as num?)?.toDouble(),
         kcal: (j['kc'] as num?)?.toInt(),
+        eq: j['eq'] as String?,
+        swappedFrom: j['sw'] as String?,
+        plannedEq: j['peq'] as String?,
+        reason: j['mot'] as String?,
+        scope: j['esc'] as String?,
+        slot: j['sl'] as String?,
       );
 }
 
@@ -157,6 +179,10 @@ class LoggedSession {
   final bool deload;
   RouteTrack? route;
 
+  /// R003: id estável da sessão (`ses-…`) e revisão da ficha usada.
+  String? gid;
+  int? planRev;
+
   DateTime get day => date.subtract(Duration(seconds: durationSec));
   double get volume => exercises.fold(0.0, (s, e) => s + (e..on ??= date).volume);
   int get setCount => exercises.fold(0, (s, e) => s + e.workingSets.length);
@@ -175,6 +201,8 @@ class LoggedSession {
         if (strain != null) 'strain': strain,
         if (deload) 'dl': true,
         if (route != null) 'rt': route!.toJson(),
+        if (gid != null) 'gid': gid,
+        if (planRev != null) 'prv': planRev,
       };
   factory LoggedSession.fromJson(Map<String, dynamic> j) => LoggedSession(
         DateTime.parse(j['d'] as String),
@@ -190,7 +218,9 @@ class LoggedSession {
         strain: (j['strain'] as num?)?.toInt().clamp(1, 5),
         deload: j['dl'] == true,
         route: RouteTrack.fromJson(j['rt']),
-      );
+      )
+        ..gid = j['gid'] as String?
+        ..planRev = (j['prv'] as num?)?.toInt();
 }
 
 class BodyweightEntry {

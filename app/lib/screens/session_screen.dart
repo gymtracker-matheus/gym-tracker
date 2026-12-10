@@ -4,6 +4,7 @@ import '../widgets/body_map.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../gym_tracker/ui/gt_session_ui.dart';
 import '../l10n/l10n.dart';
 import '../models/exercise.dart';
 import '../models/live_session.dart';
@@ -545,6 +546,22 @@ class SessionScreen extends StatelessWidget {
                     Navigator.pop(sheet);
                     showSwapExerciseSheet(context, i);
                   }),
+                // GYM TRACKER R003
+                if (!fit.sessionPaused)
+                  OptionItem('Trocar aparelho', icon: PhosphorIconsRegular.barbell, onTap: () {
+                    Navigator.pop(sheet);
+                    gtChangeEquipment(context, i);
+                  }),
+                if (!fit.sessionPaused && ex.hasUndone && fit.pendingSessionExercises.length > 1)
+                  OptionItem('Deixar para depois', icon: PhosphorIconsRegular.clockClockwise, onTap: () {
+                    Navigator.pop(sheet);
+                    fit.postponeSessionExercise(i);
+                  }),
+                if (fit.pendingSessionExercises.length > 1)
+                  OptionItem('Ir para um pendente', icon: PhosphorIconsRegular.listChecks, onTap: () {
+                    Navigator.pop(sheet);
+                    showPendingSheet(context);
+                  }),
                 if (fit.lastSummaryFor(ex.id) != null)
                   OptionItem(sentenceCase(t.history), icon: PhosphorIconsRegular.clockCounterClockwise, onTap: () {
                     Navigator.pop(sheet);
@@ -923,6 +940,10 @@ class SessionScreen extends StatelessWidget {
         ],
         Text(ex == null ? '' : t.catalogName(ex.id, ex.name),
             style: AppTheme.f(26, weight: FontWeight.w700, color: gc.text)),
+        if (ex != null && fit.session != null) ...[
+          const SizedBox(height: 8),
+          GtEquipmentChip(exIdx: fit.session!.currentIndex, compact: true), // GYM TRACKER R003
+        ],
         const SizedBox(height: 8),
         Row(children: [
           Container(
@@ -3065,7 +3086,7 @@ void showSwapExerciseSheet(BuildContext context, int exIdx) {
               );
           void pick(Exercise ex) {
             Navigator.pop(sheetCtx);
-            fit.swapSessionExercise(exIdx, ex.id);
+            gtSwapTo(context, exIdx, ex.id); // GYM TRACKER R003: motivo + escopo
           }
 
           return SafeArea(

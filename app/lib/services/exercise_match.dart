@@ -77,6 +77,10 @@ final Map<String, String> _aliasIndex = {
 
 typedef ExerciseFilter = bool Function(Exercise);
 
+/// GYM TRACKER R003: nomes extras pesquisáveis de um exercício (apelidos do usuário e nomes
+/// dos aparelhos associados). Preenchido pelo estado do app.
+List<String> Function(String exerciseId)? gtExtraNames;
+
 ExerciseFilter exerciseSearch(String query) {
   final plain = query.trim().toLowerCase();
   if (plain.isEmpty) return (_) => true;
@@ -93,7 +97,10 @@ ExerciseFilter exerciseSearch(String query) {
     final label = exerciseName(e);
     if (e.name.toLowerCase().contains(plain) || label.toLowerCase().contains(plain)) return true;
     if (e.aliases.any((a) => a.toLowerCase().contains(plain))) return true;
+    final extra = gtExtraNames?.call(e.id) ?? const <String>[];
+    if (extra.any((a) => a.toLowerCase().contains(plain))) return true;
     if (key.isEmpty) return false;
+    if (extra.any((a) => _keyOf(a).contains(key) || (words.isNotEmpty && _hasWords(words, a)))) return true;
     if (_keyOf(e.name).contains(key) || _keyOf(label).contains(key)) return true;
     if (e.aliases.any((a) => _keyOf(a).contains(key))) return true;
     if (kExerciseAliases[e.name]?.any((a) => _keyOf(a).contains(key)) ?? false) return true;

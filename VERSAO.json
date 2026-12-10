@@ -1,9 +1,9 @@
 {
   "projeto": "GYM TRACKER V1",
-  "revisao": "R002-P01",
+  "revisao": "R003",
   "canal": "experimental",
-  "data": "08/12/2026",
-  "descricao": "Publicacao experimental (GitHub Pages) e homologacao",
+  "data": "09/12/2026",
+  "descricao": "Aparelhos, exercicios, fichas com versoes, substituicao, persistencia verificada de imagens e correcao global das areas seguras",
   "base": {
     "repositorio": "https://github.com/InlitX/GymMane",
     "commit": "363ff5e5a56169bdf5335bb75b16c151aa69258f",
@@ -16,8 +16,8 @@
     "dart": "3.11.5"
   },
   "homologada": false,
-  "build": "R002-P01-20261208141329",
-  "build_gerada_em": "08/12/2026 14:13",
+  "build": "R003-20261209211743",
+  "build_gerada_em": "09/12/2026 21:17",
   "base_href_publicacao": "/gym-tracker/",
   "revisoes_anteriores": [
     {
@@ -42,16 +42,33 @@
       "data": "08/12/2026",
       "build": "R002-20261208054648",
       "descricao": "Personalizacao, experiencia mobile e preparacao da publicacao experimental"
+    },
+    {
+      "revisao": "R002-P01",
+      "tag": "R002-P01",
+      "commit": "9ba39a6",
+      "data": "08/12/2026",
+      "build": "R002-P01-20261208141329",
+      "descricao": "Publicacao experimental (GitHub Pages) e homologacao"
+    },
+    {
+      "revisao": "R002-P02",
+      "tag": "R002-P02",
+      "commit": "5bf6693",
+      "data": "09/12/2026",
+      "build": "R002-P02-20261208233346",
+      "descricao": "Correcao critica de interacao no iPhone (toques deslocados): viewport-fit=cover mantido, testes por toque"
     }
   ],
-  "homologacao_pendente": "iPhone fisico (Safari / Tela de Inicio) - docs/R002-P01/CHECKLIST_HOMOLOGACAO_SIMPLIFICADO.md",
-  "build_commit": "080ea2c",
+  "homologacao_pendente": "iPhone fisico (Tela de Inicio): foto do perfil, areas seguras e aparelhos - teste minimo em docs/R003/RELATORIO_R003.md",
+  "build_commit": "11372be",
   "build_publica": true,
   "endereco_publico": "https://gymtracker-matheus.github.io/gym-tracker/",
   "repositorio_publico": "https://github.com/gymtracker-matheus/gym-tracker",
   "publicacao": {
-    "main": "4319b7b",
-    "gh-pages": "79a61e1",
-    "data": "08/12/2026"
+    "main": null,
+    "gh-pages": null,
+    "data": null,
+    "observacao": "preenchido apos a publicacao"
   }
 }

@@ -27,6 +27,12 @@
       src: url("assets/assets/fonts/Nunito-ExtraBold.ttf") format("truetype");
     }
     html, body { margin: 0; height: 100%; background: #101419; overflow: hidden; }
+    /* R003 — WebKit 301108 (iOS 26 instalado): a janela abre mais baixa que a tela pela
+       altura da barra de status, presa ao topo. Um documento da altura real da tela faz o
+       iOS ampliar a janela. min() evita rolagem onde a área superior é 0. */
+    @media (display-mode: standalone) {
+      html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); }
+    }
     #gm-loader {
       position: fixed; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center;

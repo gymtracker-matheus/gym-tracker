@@ -149,7 +149,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final bytes = await shot.readAsBytes();
     if (!mounted) return;
     HapticFeedback.lightImpact();
-    setState(() => fit.setProfilePhoto(bytes));
+    final saved = fit.setProfilePhoto(bytes);
+    setState(() {});
+    await saved;
+    if (mounted) setState(() {});
   }
 
   Widget _photo(GymColors gc, {double size = 104}) {

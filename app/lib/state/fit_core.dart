@@ -48,6 +48,30 @@ abstract class FitCore extends ChangeNotifier {
 
   Profile profile = Profile();
 
+  /// GYM TRACKER R003: aparelhos, apelidos, revisões de fichas, substituições.
+  final GtData gt3 = GtData();
+
+  /// R003: aparelho que filtra o histórico de cargas (ver [gtEquipmentFor]).
+  bool _eqCtxOn = false;
+  String? _eqCtx;
+
+  /// Aparelho que restringe o histórico de cargas de [exId] agora. `on: false` = sem filtro
+  /// (fora de treino). Dentro do treino o histórico é sempre o do aparelho escolhido para o
+  /// exercício (null = sem aparelho): cargas de aparelhos diferentes nunca se misturam.
+  ({bool on, String? eq}) gtEquipmentFor(String exId, int nth) => (on: _eqCtxOn, eq: _eqCtx);
+
+  T withEquipment<T>(String? equipmentId, T Function() build) {
+    final on = _eqCtxOn, prev = _eqCtx;
+    _eqCtxOn = true;
+    _eqCtx = equipmentId;
+    try {
+      return build();
+    } finally {
+      _eqCtxOn = on;
+      _eqCtx = prev;
+    }
+  }
+
   final List<LoggedSession> sessions = [];
   final List<BodyweightEntry> bodyweight = [];
   final List<GymNote> notes = [];

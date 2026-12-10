@@ -662,6 +662,12 @@ mixin RoutinesState on FitCore, LibraryState {
     made.exerciseNotes.addAll(source.exerciseNotes);
     made.group = source.group;
     made.color = source.color;
+    // R003: aparelhos e metas da ficha também são duplicados (cargas não: o plano já é cópia).
+    final eqs = gt3.fichaAparelho[id];
+    if (eqs != null && eqs.isNotEmpty) gt3.fichaAparelho[copy] = {...eqs};
+    final metas = gt3.fichaMeta[id];
+    if (metas != null && metas.isNotEmpty) gt3.fichaMeta[copy] = {...metas};
+    gtRegisterRevision(made, 'duplicada de ${routineTitle(source)}');
     _persist();
     notifyListeners();
     return copy;
@@ -839,6 +845,9 @@ mixin RoutinesState on FitCore, LibraryState {
     final rest = r.rest.remove(from);
     if (rest != null) r.rest[slot] = rest;
     r.exerciseNotes.remove(from);
+    // R003: o aparelho e a meta eram do exercício anterior — não passam para o novo.
+    gt3.fichaAparelho[routineId]?.remove(from);
+    gt3.fichaMeta[routineId]?.remove(from);
     if (r.chained.remove(from)) r.chained.add(slot);
     if (r.jumped.remove(from)) r.jumped.add(slot);
     final alts = r.alts.remove(from);
@@ -1063,5 +1072,91 @@ mixin RoutinesState on FitCore, LibraryState {
 
   String routineTitle(Routine r) => r.name.isEmpty ? t.newRoutineName : r.name;
 
-  void closeRoutineEdit() => popRoute(fallback: 'routines');
+  void closeRoutineEdit() {
+    final id = activeRoutineId;
+    final r = id == null ? null : _routine(id);
+    if (r != null) {
+      gtRegisterRevision(r, 'edicao');
+      _persist();
+    }
+    popRoute(fallback: 'routines');
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // GYM TRACKER R003: aparelho e meta por exercício da ficha; revisões da ficha.
+  // ---------------------------------------------------------------------------------------
+
+  /// Conteúdo versionado da ficha: a ficha do app + aparelhos e metas GYM TRACKER.
+  Map<String, dynamic> gtFichaSnapshot(Routine r) => {
+        'ficha': r.toJson(),
+        'aparelhos': {
+          for (final e in (gt3.fichaAparelho[r.id] ?? const <String, String>{}).entries)
+            if (r.exerciseIds.contains(e.key)) e.key: e.value,
+        },
+        'metas': {
+          for (final e in (gt3.fichaMeta[r.id] ?? const <String, String>{}).entries)
+            if (r.exerciseIds.contains(e.key)) e.key: e.value,
+        },
+      };
+
+  /// Registra a ficha como revisão (só se mudou). A primeira revisão é o planejamento original.
+  FichaRevisao gtRegisterRevision(Routine r, String motivo) =>
+      gt3.registrarRevisao(r.id, gtFichaSnapshot(r), motivo);
+
+  String? slotEquipment(String routineId, String slot) {
+    final id = gt3.fichaAparelho[routineId]?[slot];
+    return gt3.aparelho(id) == null ? null : id;
+  }
+
+  void setSlotEquipment(String routineId, String slot, String? equipmentId) {
+    final r = _routine(routineId);
+    if (r == null || !r.exerciseIds.contains(slot)) return;
+    final m = gt3.fichaAparelho.putIfAbsent(routineId, () => {});
+    if (equipmentId == null) {
+      m.remove(slot);
+      if (m.isEmpty) gt3.fichaAparelho.remove(routineId);
+    } else {
+      m[slot] = equipmentId;
+    }
+    _persist();
+    notifyListeners();
+  }
+
+  String slotGoal(String routineId, String slot) => gt3.fichaMeta[routineId]?[slot] ?? '';
+
+  void setSlotGoal(String routineId, String slot, String text) {
+    final m = gt3.fichaMeta.putIfAbsent(routineId, () => {});
+    final v = text.trim();
+    if (v.isEmpty) {
+      m.remove(slot);
+      if (m.isEmpty) gt3.fichaMeta.remove(routineId);
+    } else {
+      m[slot] = v;
+    }
+    _persist();
+    notifyListeners();
+  }
+
+  List<FichaRevisao> routineRevisions(String routineId) => gt3.revisoes[routineId] ?? const [];
+
+  /// Restaura uma revisão anterior como NOVA revisão (a atual também fica guardada).
+  bool restoreRoutineRevision(String routineId, String revisionId) {
+    final r = _routine(routineId);
+    final rev = routineRevisions(routineId).where((x) => x.id == revisionId).firstOrNull;
+    if (r == null || rev == null) return false;
+    final old = Routine.fromJson((rev.ficha['ficha'] as Map).cast<String, dynamic>());
+    gtRegisterRevision(r, 'antes-de-restaurar');
+    final i = routines.indexWhere((x) => x.id == routineId);
+    routines[i] = Routine.fromJson({...old.toJson(), 'id': routineId});
+    gt3.fichaAparelho[routineId] = {
+      for (final e in ((rev.ficha['aparelhos'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'
+    };
+    gt3.fichaMeta[routineId] = {
+      for (final e in ((rev.ficha['metas'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'
+    };
+    gtRegisterRevision(routines[i], 'restaurada da revisão ${rev.numero}');
+    _persist();
+    notifyListeners();
+    return true;
+  }
 }

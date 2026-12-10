@@ -20,6 +20,7 @@ app/**/pubspec_overrides.yaml
 exportacoes/
 fotos/
 gym-tracker-backup*.json
+gym-tracker-ia-*.json
 gymmane-backup*
 
 # Sistema

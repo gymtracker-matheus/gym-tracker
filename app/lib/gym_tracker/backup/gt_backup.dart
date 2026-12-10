@@ -5,11 +5,17 @@
 
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart' as crypto;
 
 import '../../models/exercise.dart';
 import '../../models/workout.dart';
 import '../../services/local_store.dart';
 import '../../state/fit_state.dart';
+import '../media/gt_media.dart';
+import '../media/photo_guard.dart';
+import '../persistence/backend.dart';
 import '../persistence/gt_persistence.dart';
 import '../revision.dart';
 import '../workout_guard.dart';
@@ -34,7 +40,8 @@ String deviceIdOf(FitState f) {
 }
 
 /// Monta o arquivo de backup a partir do estado atual.
-String buildBackup(Map<String, dynamic> state, {required String deviceId, DateTime? now}) {
+String buildBackup(Map<String, dynamic> state,
+    {required String deviceId, DateTime? now, List<MediaRecord> midia = const []}) {
   final at = now ?? DateTime.now();
   final dadosText = jsonEncode(Store.finite(state));
   final dados = jsonDecode(dadosText) as Map<String, dynamic>;
@@ -50,8 +57,22 @@ String buildBackup(Map<String, dynamic> state, {required String deviceId, DateTi
     'dispositivo': deviceId,
     'contagens': countRecords(dados),
     'sha256': sha256Of(dadosText),
-    // Preparação: fotografias entrarão como anexos (ZIP) a partir da R002.
-    'midia': {'incluida': false, 'itens': <Object>[]},
+    // R003: imagens referenciadas (aparelhos, cópia da foto do perfil), em base64, cada uma
+    // com o seu SHA-256. A foto do perfil também está dentro de "dados".
+    'midia': {
+      'incluida': midia.isNotEmpty,
+      'itens': [
+        for (final m in midia)
+          {
+            'id': m.id,
+            'tipo': m.kind,
+            'mime': m.mime,
+            'sha256': m.sha256,
+            'bytes': m.size,
+            'base64': base64Encode(m.bytes),
+          }
+      ],
+    },
     // Preparação para mesclagem PC ↔ iPhone (packages/sync).
     'mesclagem': {'suportada': false, 'id_dispositivo': deviceId},
     'dados': dados,
@@ -84,6 +105,9 @@ class BackupCheck {
   final Map<String, int> counts;
   final DateTime? createdAt;
   final String? revision;
+
+  /// Imagens do backup já conferidas (R003).
+  List<({String id, String kind, String mime, Uint8List bytes})> media = const [];
 }
 
 BackupCheck _bad(String why) => BackupCheck(ok: false, kind: 'invalido', errors: [why]);
@@ -166,6 +190,24 @@ BackupCheck validateBackup(String raw) {
   probe('custom', Exercise.fromJson);
   if (data['live'] != null && data['live'] is! Map) errors.add('"live" inválido.');
 
+  final media = <({String id, String kind, String mime, Uint8List bytes})>[];
+  final midia = decoded['midia'];
+  if (midia is Map && midia['itens'] is List) {
+    for (final it in midia['itens'] as List) {
+      if (it is! Map) continue;
+      try {
+        final bytes = base64Decode(it['base64'] as String);
+        if (sha256Of64(bytes) != it['sha256']) {
+          errors.add('Imagem ${it['id']} do backup não confere (SHA-256).');
+          continue;
+        }
+        media.add((id: '${it['id']}', kind: '${it['tipo'] ?? 'outro'}', mime: '${it['mime'] ?? ''}', bytes: bytes));
+      } catch (_) {
+        errors.add('Imagem do backup ilegível.');
+      }
+    }
+  }
+
   return BackupCheck(
     ok: errors.isEmpty,
     kind: kind,
@@ -175,7 +217,31 @@ BackupCheck validateBackup(String raw) {
     counts: countRecords(data),
     createdAt: createdAt,
     revision: revision,
-  );
+  )..media = media;
+}
+
+String sha256Of64(List<int> bytes) => crypto.sha256.convert(bytes).toString();
+
+/// Imagens referenciadas pelo estado (para o backup).
+Future<List<MediaRecord>> referencedMedia(FitState f) async {
+  final ids = <String>{
+    if (f.profile.photoRef.isNotEmpty) f.profile.photoRef,
+    for (final a in f.gt3.aparelhos) if (a.foto.isNotEmpty) a.foto,
+  };
+  final out = <MediaRecord>[];
+  for (final id in ids) {
+    final r = await GtMedia.instance.record(id);
+    if (r != null) {
+      out.add(r);
+    } else {
+      final b = GtMedia.instance.bytesOf(id);
+      if (b != null) {
+        out.add(MediaRecord(
+            id: id, kind: 'outro', mime: sniffMime(b), bytes: b, sha256: sha256Of64(b), createdAt: DateTime.now()));
+      }
+    }
+  }
+  return out;
 }
 
 class RestoreResult {
@@ -195,6 +261,11 @@ Future<RestoreResult> restoreBackup(FitState f, BackupCheck check) async {
   }
   f.persistNow();
   await Store.instance.flush();
+  // R003: imagens primeiro (verificadas). Nunca sobrescrevem: o id é o próprio conteúdo.
+  for (final m in check.media) {
+    final r = await GtMedia.instance.put(m.bytes, kind: m.kind, mime: m.mime.isEmpty ? null : m.mime);
+    if (r.id != m.id) return RestoreResult(false, 'Imagem do backup com identificação divergente. Nada foi alterado.');
+  }
   final gt = Store.instance.gt;
   if (gt != null) {
     final snap = await gt.snapshot('pre-restauracao');
@@ -204,6 +275,7 @@ Future<RestoreResult> restoreBackup(FitState f, BackupCheck check) async {
   }
   final applied = f.tryApplyBackup(check.data!);
   if (!applied) return RestoreResult(false, 'Falha ao aplicar o backup; os dados anteriores foram mantidos.');
+  await ensureProfilePhoto(f);
   f.persistNow();
   await Store.instance.flush();
   if (saveStatus.state == SaveState.error) {

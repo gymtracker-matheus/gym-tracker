@@ -132,7 +132,8 @@ class LoadResult {
 }
 
 class GtPersistence {
-  GtPersistence(this.backend, {SaveStatus? status, DateTime Function()? clock, this.maxSnapshots = 12})
+  GtPersistence(this.backend,
+      {SaveStatus? status, DateTime Function()? clock, this.maxSnapshots = 12, this.maxMilestones = 8})
       : status = status ?? saveStatus,
         _now = clock ?? DateTime.now;
 
@@ -140,6 +141,7 @@ class GtPersistence {
   final SaveStatus status;
   final DateTime Function() _now;
   final int maxSnapshots;
+  final int maxMilestones;
 
   static const int schemaVersion = 1;
   static const String legacyKey = 'flutter.gymmane_v1';
@@ -435,9 +437,14 @@ class GtPersistence {
     );
     try {
       await backend.writeSnapshot(snap);
+      // R003: as cópias de marco (antes de cada atualização, pós-migração) têm cota própria,
+      // para que as cópias diárias/de rotina não as empurrem para fora.
       final all = await backend.listSnapshots();
-      for (final old in all.skip(maxSnapshots)) {
-        await backend.deleteSnapshot(old.id);
+      var regular = 0, marks = 0;
+      for (final old in all) {
+        final mark = old.reason.startsWith('atualizacao') || old.reason == 'pos-migracao';
+        final keep = mark ? marks++ < maxMilestones : regular++ < maxSnapshots;
+        if (!keep) await backend.deleteSnapshot(old.id);
       }
       return snap;
     } catch (e) {

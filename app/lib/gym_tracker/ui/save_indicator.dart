@@ -81,8 +81,14 @@ class GtOverlay extends StatelessWidget {
             Container(key: const ValueKey('gt-status-inset'), height: mq.padding.top, color: kGtStatusInset),
             // Material transparente: esta camada fica acima do Navigator (sem estilo de texto herdado).
             const Material(type: MaterialType.transparency, child: GtStatusRail()),
+            // R003: recorte global. Várias listas herdadas usam clipBehavior: Clip.none (para o
+            // desfoque das bordas) e, ao rolar, pintavam por cima da faixa de status e do
+            // indicador de gravação. O recorte vale para todas as telas, atuais e futuras.
             Expanded(
-              child: MediaQuery(data: mq.removePadding(removeTop: true), child: child),
+              child: ClipRect(
+                key: const ValueKey('gt-content-clip'),
+                child: MediaQuery(data: mq.removePadding(removeTop: true), child: child),
+              ),
             ),
           ]),
         );

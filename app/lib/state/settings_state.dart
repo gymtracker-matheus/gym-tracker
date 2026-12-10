@@ -279,7 +279,8 @@ mixin SettingsState on FitCore, ToolsState, LibraryState {
 
   Uint8List? get profilePhoto {
     final raw = profile.photo;
-    if (raw.isEmpty) return null;
+    // R003: sem a cópia no estado, usa a cópia do armazenamento de imagens.
+    if (raw.isEmpty) return profile.photoRef.isEmpty ? null : GtMedia.instance.bytesOf(profile.photoRef);
     if (_photoCacheKey != raw) {
       try {
         _photoBytes = base64Decode(raw);
@@ -291,15 +292,45 @@ mixin SettingsState on FitCore, ToolsState, LibraryState {
     return _photoBytes;
   }
 
-  void setProfilePhoto(Uint8List bytes) {
+  /// R003: a foto fica em DUAS cópias independentes — no estado (base64, lida também pelas
+  /// revisões anteriores) e no armazenamento de imagens (verificada após gravar). A gravação
+  /// do estado é imediata (sem a espera de 400 ms), para a foto não depender do debounce.
+  Future<MediaSaveResult> setProfilePhoto(Uint8List bytes) {
     profile.photo = base64Encode(bytes);
-    _persist();
+    profile.photoRef = mediaIdFor(bytes);
+    persistNow();
     notifyListeners();
+    return GtMedia.instance.put(bytes, kind: 'perfil').then((r) {
+      if (!r.stored) {
+        saveStatus.notices.add('A cópia extra da foto não pôde ser gravada (${r.error}). '
+            'A foto continua salva no registro principal.');
+      }
+      return r;
+    });
   }
 
-  void clearProfilePhoto() {
+  /// Remove a foto do perfil. A imagem NÃO é apagada do armazenamento de imagens (pode ser
+  /// recuperada em "Dados e segurança"). Devolve o necessário para desfazer.
+  ({String photo, String ref}) clearProfilePhoto() {
+    final before = (photo: profile.photo, ref: profile.photoRef);
+    if (before.ref.isEmpty && before.photo.isNotEmpty) {
+      // Foto anterior à R003, ainda sem cópia: guarda antes de tirar do perfil.
+      try {
+        final bytes = base64Decode(before.photo);
+        GtMedia.instance.put(bytes, kind: 'perfil');
+      } catch (_) {}
+    }
     profile.photo = '';
-    _persist();
+    profile.photoRef = '';
+    persistNow();
+    notifyListeners();
+    return before;
+  }
+
+  void restoreProfilePhoto(({String photo, String ref}) before) {
+    profile.photo = before.photo;
+    profile.photoRef = before.ref;
+    persistNow();
     notifyListeners();
   }
 

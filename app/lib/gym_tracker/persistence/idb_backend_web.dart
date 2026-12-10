@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
+import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
@@ -173,6 +174,66 @@ class IdbBackend implements PersistenceBackend {
 
   @override
   Future<String?> readLegacyBackup(String key) async => (await _read('legacy_backup', key))?.dartify() as String?;
+
+  // ---- Imagens (R003) --------------------------------------------------------------------
+  // Bytes gravados como Uint8Array dentro de um objeto simples (sem Blob: o WebKit do iOS
+  // teve falhas históricas com Blob no IndexedDB; Uint8Array é clonável e persistente).
+
+  static JSObject _mediaObj(MediaRecord r) {
+    final o = JSObject();
+    o['id'] = r.id.toJS;
+    o['kind'] = r.kind.toJS;
+    o['mime'] = r.mime.toJS;
+    o['bytes'] = r.bytes.toJS;
+    o['sha256'] = r.sha256.toJS;
+    o['size'] = r.bytes.length.toJS;
+    o['createdAt'] = r.createdAt.toUtc().toIso8601String().toJS;
+    o['appRevision'] = r.appRevision.toJS;
+    return o;
+  }
+
+  static MediaRecord? _mediaFrom(JSAny? v) {
+    if (v == null || !v.isA<JSObject>()) return null;
+    final o = v as JSObject;
+    final b = o['bytes'];
+    if (b == null || !b.isA<JSUint8Array>()) return null;
+    String str(String k) {
+      final x = o[k];
+      return x != null && x.isA<JSString>() ? (x as JSString).toDart : '';
+    }
+
+    return MediaRecord(
+      id: str('id'),
+      kind: str('kind'),
+      mime: str('mime'),
+      bytes: Uint8List.fromList((b as JSUint8Array).toDart),
+      sha256: str('sha256'),
+      createdAt: DateTime.tryParse(str('createdAt'))?.toLocal() ?? DateTime.fromMillisecondsSinceEpoch(0),
+      appRevision: str('appRevision'),
+    );
+  }
+
+  @override
+  Future<void> writeMedia(MediaRecord record) =>
+      _write('media', (s) => s.put(_mediaObj(record), record.id.toJS), 'gravar imagem');
+
+  @override
+  Future<MediaRecord?> readMedia(String id) async => _mediaFrom(await _read('media', id));
+
+  @override
+  Future<List<MediaRecord>> listMedia() async {
+    final tx = _d.transaction('media'.toJS, 'readonly');
+    final res = await _await(tx.objectStore('media').getAll(), 'listar imagens');
+    final out = <MediaRecord>[];
+    if (res != null) {
+      for (final item in (res as JSArray<JSAny?>).toDart) {
+        final m = _mediaFrom(item);
+        if (m != null) out.add(m);
+      }
+    }
+    out.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return out;
+  }
 
   @override
   Future<StorageInfo> estimate() async {

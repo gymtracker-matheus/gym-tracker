@@ -1,6 +1,8 @@
 // GYM TRACKER V1 — camada de persistência (R001).
 // Interface comum a IndexedDB (web) e memória (testes na VM).
 
+import 'dart:typed_data';
+
 /// Tipo de falha de gravação/leitura, usado pelo indicador e pelos relatórios.
 enum PersistenceFailure { quota, unavailable, integrity, io }
 
@@ -87,6 +89,34 @@ class SnapshotRecord {
   }
 }
 
+/// Imagem guardada fora do estado principal (R003): perfil, aparelhos, evolução corporal.
+/// Os bytes ficam no IndexedDB como Uint8Array (não como URL blob: temporária).
+/// O id é derivado do conteúdo (SHA-256), então a mesma imagem nunca é duplicada e um
+/// registro nunca é sobrescrito por outra imagem.
+class MediaRecord {
+  const MediaRecord({
+    required this.id,
+    required this.kind,
+    required this.mime,
+    required this.bytes,
+    required this.sha256,
+    required this.createdAt,
+    this.appRevision = '',
+  });
+
+  final String id;
+
+  /// perfil · aparelho · evolucao · outro
+  final String kind;
+  final String mime;
+  final Uint8List bytes;
+  final String sha256;
+  final DateTime createdAt;
+  final String appRevision;
+
+  int get size => bytes.length;
+}
+
 class StorageInfo {
   const StorageInfo({this.usage, this.quota, this.persisted});
   final int? usage;
@@ -120,6 +150,11 @@ abstract class PersistenceBackend {
 
   Future<StorageInfo> estimate();
   Future<bool> requestPersist();
+
+  /// Imagens (R003). Gravação só completa após a confirmação da transação.
+  Future<void> writeMedia(MediaRecord record);
+  Future<MediaRecord?> readMedia(String id);
+  Future<List<MediaRecord>> listMedia();
 }
 
 /// Backend em memória com injeção de falhas — usado nos testes automatizados.
@@ -128,6 +163,8 @@ class MemoryBackend implements PersistenceBackend {
   final Map<String, SnapshotRecord> snapshots = {};
   final Map<String, Object?> meta = {};
   final Map<String, String> legacy = {};
+  final Map<String, MediaRecord> media = {};
+  bool failMedia = false;
   bool opened = false;
 
   // Injeção de falhas.
@@ -211,4 +248,25 @@ class MemoryBackend implements PersistenceBackend {
 
   @override
   Future<bool> requestPersist() async => persistGranted;
+
+  @override
+  Future<void> writeMedia(MediaRecord record) async {
+    await Future<void>.delayed(Duration.zero);
+    if (failMedia) throw PersistenceError(PersistenceFailure.quota, 'gravação de imagem falhou (simulado)');
+    media[record.id] = MediaRecord(
+        id: record.id,
+        kind: record.kind,
+        mime: record.mime,
+        bytes: Uint8List.fromList(record.bytes),
+        sha256: record.sha256,
+        createdAt: record.createdAt,
+        appRevision: record.appRevision);
+  }
+
+  @override
+  Future<MediaRecord?> readMedia(String id) async => media[id];
+
+  @override
+  Future<List<MediaRecord>> listMedia() async =>
+      media.values.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 }

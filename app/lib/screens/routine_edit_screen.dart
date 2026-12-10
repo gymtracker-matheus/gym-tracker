@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:gymmane/widgets/body_map.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../gym_tracker/ui/gt_routine_ui.dart';
 import '../catalog/exercise_catalog.dart';
 import '../l10n/l10n.dart';
 import '../models/exercise.dart';
@@ -278,6 +279,17 @@ class _RoutineEditScreenState extends State<RoutineEditScreen> {
           scale: 0.98,
           onTap: () => _pickGroup(routine),
           child: _GroupCard(routine: routine),
+        ),
+        // GYM TRACKER R003: versões anteriores da ficha.
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('gt-routine-revisions'),
+            onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => RoutineRevisionsScreen(routineId: routine.id))),
+            icon: const Icon(Icons.history, size: 18),
+            label: Text('Versões da ficha (${fit.routineRevisions(routine.id).length})'),
+          ),
         ),
         const SizedBox(height: 12),
         _BodyMap(routine: routine),
@@ -950,6 +962,8 @@ class _RoutineEditScreenState extends State<RoutineEditScreen> {
                     const SizedBox(height: 8),
                     _sidesRow(gc, ex, mode),
                   ],
+                  const SizedBox(height: 8),
+                  GtSlotRows(routineId: routine.id, slot: slot, exId: ex.id), // GYM TRACKER R003
                   const SizedBox(height: 8),
                   _altsRow(sheet, gc, routine, slot, ex),
                   if (fit.modeOf(ex.id).isEmpty) ...[

@@ -10,10 +10,18 @@ import '../models/profile.dart';
 import '../services/local_store.dart';
 import '../state/fit_state.dart';
 import 'backup/gt_backup.dart';
+import 'media/photo_guard.dart';
 import 'persistence/gt_persistence.dart';
 import 'revision.dart';
 import 'split_config.dart';
+import 'r003/gt_data.dart';
+import 'ui/data_safety_screen.dart';
+import 'ui/equipment_screens.dart';
+import 'ui/gt_routine_ui.dart';
+import 'ui/photo_recovery_screen.dart';
+import 'ui/save_indicator.dart' show gtNavigatorKey;
 import 'ui/today_planned_empty.dart' show gtTodayPlannedEmpty;
+import 'ui/touch_diagnostics_screen.dart';
 import 'web/pwa_bridge.dart';
 import 'workout_guard.dart';
 
@@ -32,6 +40,9 @@ void gtBoot() {
     fit.gtMeta['nutritionDefaulted'] = true;
     fit.gtPersist();
   }
+
+  // R003: armazenamento de imagens (cópia verificada da foto; pré-carga das fotos).
+  gtMediaBoot(fit);
 
   if (!kIsWeb) return;
 
@@ -129,7 +140,8 @@ void _registerTestHooks() {
       }
       final k = w.key;
       final keyStr = k is ValueKey ? '${k.value}' : null;
-      if ((label != null && label.trim() == arg) || keyStr == arg) {
+      final all = arg == '*' && label != null && label.trim().isNotEmpty;
+      if (all || (label != null && label.trim() == arg) || keyStr == arg) {
         final ro = e.renderObject;
         if (ro is RenderBox && ro.attached && ro.hasSize) {
           final o = ro.localToGlobal(Offset.zero);
@@ -139,6 +151,7 @@ void _registerTestHooks() {
           out.add({
             'x': o.dx, 'y': o.dy, 'w': ro.size.width, 'h': ro.size.height,
             'hittable': hit.path.any((h) => identical(h.target, ro)),
+            if (all) 'label': label.trim(),
           });
         }
       }
@@ -313,6 +326,51 @@ void _registerTestHooks() {
   });
   pwa.registerTestHook('persistNow', (_) {
     fit.persistNow();
+    return ok();
+  });
+  // R003 — navegação para capturas de tela (somente build de teste).
+  pwa.registerTestHook('route', (arg) {
+    fit.pushRoute(arg);
+    return ok(fit.route);
+  });
+  pwa.registerTestHook('openScreen', (arg) {
+    final nav = gtNavigatorKey.currentState;
+    if (nav == null) return ok(false);
+    final Widget? w = switch (arg) {
+      'aparelhos' => const EquipmentListScreen(),
+      'aparelho-novo' => const EquipmentEditScreen(),
+      'dados' => const DataSafetyScreen(),
+      'fotos' => const PhotoRecoveryScreen(),
+      'toque' => const TouchDiagnosticsScreen(),
+      _ when arg.startsWith('aparelho:') => EquipmentDetailScreen(id: arg.substring(9)),
+      _ when arg.startsWith('versoes:') => RoutineRevisionsScreen(routineId: arg.substring(8)),
+      _ => null,
+    };
+    if (w == null) return ok(false);
+    nav.push(PageRouteBuilder<void>(pageBuilder: (_, _, _) => w));
+    return ok(true);
+  });
+  pwa.registerTestHook('skipOnboarding', (_) {
+    if (!fit.onboarded) fit.completeOnboarding();
+    return ok(fit.onboarded);
+  });
+  pwa.registerTestHook('openExercise', (arg) {
+    fit.openExercise(arg);
+    return ok();
+  });
+  pwa.registerTestHook('closeScreen', (_) {
+    gtNavigatorKey.currentState?.maybePop();
+    return ok();
+  });
+  pwa.registerTestHook('addEquipment', (arg) {
+    final m = jsonDecode(arg) as Map<String, dynamic>;
+    final a = Aparelho.fromJson(m)!;
+    fit.addEquipment(a);
+    return ok(a.id);
+  });
+  pwa.registerTestHook('slotEquipment', (arg) {
+    final m = jsonDecode(arg) as Map<String, dynamic>;
+    fit.setSlotEquipment(m['ficha'] as String, m['slot'] as String, m['aparelho'] as String?);
     return ok();
   });
 }

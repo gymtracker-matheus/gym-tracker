@@ -13,11 +13,13 @@ import '../../services/local_store.dart';
 import '../../state/fit_state.dart';
 import '../backup/gt_backup.dart';
 import '../persistence/backend.dart';
+import '../r003/gt_protocol.dart';
 import '../persistence/gt_persistence.dart';
 import '../revision.dart';
 import '../web/pwa_bridge.dart';
 import '../workout_guard.dart';
 import 'save_indicator.dart';
+import 'photo_recovery_screen.dart';
 import 'touch_diagnostics_screen.dart';
 
 String fmtBytes(int? b) {
@@ -80,7 +82,7 @@ class _DataSafetyScreenState extends State<DataSafetyScreen> {
       fit.persistNow();
       await Store.instance.flush();
       final now = DateTime.now();
-      final text = buildBackup(fit.toJson(), deviceId: deviceIdOf(fit), now: now);
+      final text = buildBackup(fit.toJson(), deviceId: deviceIdOf(fit), now: now, midia: await referencedMedia(fit));
       final name = backupFileName(now);
       final res = await PwaBridge.instance.saveFile(name, utf8Bytes(text), 'application/json');
       if (res == 'indisponivel') await shareFile(name, utf8Bytes(text), mime: 'application/json');
@@ -192,6 +194,8 @@ class _DataSafetyScreenState extends State<DataSafetyScreen> {
             _offlineCard(),
             _updateCard(),
             _backupCard(),
+            _photosCard(),
+            _aiCard(),
             _snapshotsCard(),
             _aboutCard(),
           ],
@@ -341,6 +345,41 @@ class _DataSafetyScreenState extends State<DataSafetyScreen> {
       const Text('A importação valida o arquivo inteiro antes de alterar qualquer dado.', style: TextStyle(fontSize: 12)),
     ]);
   }
+
+  Future<void> _exportAi() async {
+    try {
+      final now = DateTime.now();
+      final text = const JsonEncoder.withIndent('  ').convert(exportAiProtocol(fit, now: now));
+      final name = 'gym-tracker-ia-${now.toIso8601String().substring(0, 10)}.json';
+      final res = await PwaBridge.instance.saveFile(name, utf8Bytes(text), 'application/json');
+      if (res == 'indisponivel') await shareFile(name, utf8Bytes(text), mime: 'application/json');
+      _say('Arquivo para IA gerado: $name (${fmtBytes(text.length)}). Não contém fotos.');
+    } catch (e) {
+      _say('Não foi possível gerar o arquivo para IA: $e');
+    }
+  }
+
+  Widget _aiCard() => _card('Arquivo para IA (preliminar)', [
+        const Text('Exporta fichas, aparelhos, treinos (planejado × realizado) e substituições no formato '
+            'gym-tracker-ia, para análise ou geração de fichas por um assistente. Não inclui fotos. '
+            'A importação de fichas geradas fica para a próxima revisão.'),
+        const SizedBox(height: 6),
+        OutlinedButton(key: const Key('gt-export-ai'), onPressed: _busy ? null : _exportAi, child: const Text('Exportar arquivo para IA')),
+      ]);
+
+  Widget _photosCard() => _card('Fotos', [
+        Text(fit.profilePhoto == null
+            ? 'Perfil sem foto.'
+            : 'Foto do perfil gravada em duas cópias (registro principal e armazenamento de imagens).'),
+        const SizedBox(height: 6),
+        OutlinedButton(
+          key: const Key('gt-open-photo-recovery'),
+          onPressed: () => Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => const PhotoRecoveryScreen()))
+              .then((_) => mounted ? setState(() {}) : null),
+          child: const Text('Fotos de perfil guardadas'),
+        ),
+      ]);
 
   Widget _snapshotsCard() {
     return _card('Cópias internas de recuperação', [

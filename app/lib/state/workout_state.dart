@@ -7,6 +7,21 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
   String trainStep = 'select';
   String? trainKind;
   WorkoutSession? session;
+
+  @override
+  ({bool on, String? eq}) gtEquipmentFor(String exId, int nth) {
+    if (_eqCtxOn) return (on: true, eq: _eqCtx);
+    final s = session;
+    if (s == null || s.complete) return (on: false, eq: null);
+    SessionExercise? first;
+    var n = 0;
+    for (final e in s.exercises) {
+      if (e.id != exId) continue;
+      first ??= e;
+      if (n++ == nth) return (on: true, eq: e.eq);
+    }
+    return first == null ? (on: false, eq: null) : (on: true, eq: first.eq);
+  }
   Timer? _sessionTimer;
   Timer? _restTimer;
   DateTime? _runningSince;
@@ -207,6 +222,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
     if (_backToParked()) return;
     final slots = routineSlots(r);
     if (slots.isEmpty) return;
+    final rev = gtRegisterRevision(r, 'inicio-treino'); // R003: revisão usada nesta sessão
     _beginSession([for (final s in slots) s.ex],
         slots: [for (final s in slots) s.slot],
         plan: {for (final s in slots) s.slot: routineSets(r, s.slot)},
@@ -215,6 +231,7 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
         jumped: {for (final s in slots) if (jumpsToNext(r, s.slot)) s.slot},
         routineId: r.id,
         on: on);
+    session?.planRev = rev.numero;
   }
 
   ({int n, int of}) blockOf(SessionExercise e) {
@@ -573,7 +590,9 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
       Set<String> jumped = const {},
       String? routineId,
       DateTime? on}) {
-    final s = WorkoutSession()..routineId = routineId;
+    final s = WorkoutSession()
+      ..routineId = routineId
+      ..gid = gtNewId('ses');
     if (on != null) {
       s.loggedAt = DateTime(on.year, on.month, on.day, 12);
       s.manual = true;
@@ -585,14 +604,19 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
       final key = slots?[i] ?? ex.id;
       final nth = seen[ex.id] ?? 0;
       seen[ex.id] = nth + 1;
+      // R003: aparelho planejado na ficha para este exercício (se houver e estiver ativo).
+      final eqId = routineId == null ? null : gt3.fichaAparelho[routineId]?[key];
+      final eq = gt3.aparelho(eqId)?.arquivado == false ? eqId : null;
       s.exercises.add(SessionExercise(
         ex.id,
         ex.name,
         ex.primary,
-        _openingSets(ex.id, count: plan?[key], planned: planned[key], nth: nth),
+        withEquipment(eq, () => _openingSets(ex.id, count: plan?[key], planned: planned[key], nth: nth)),
         linkedNext: chained.contains(key),
         jumpNext: jumped.contains(key),
         slot: slots?[i],
+        eq: eq,
+        plannedEq: eq,
       ));
     }
     if (deloadWeek && !s.manual) _lighten(s);
@@ -1944,20 +1968,41 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
     return [for (final r in ranked.take(n)) r.ex];
   }
 
-  void swapSessionExercise(int exIdx, String toId) {
+  /// Substitui o exercício [exIdx] da sessão por [toId] (R003: também por outro aparelho).
+  ///
+  /// * o exercício planejado fica guardado (`swappedFrom`, aparelho planejado);
+  /// * as cargas vêm SEMPRE do histórico do exercício/aparelho substituto — nunca são
+  ///   copiadas do original;
+  /// * [escopo] `ficha` altera também a ficha para as próximas sessões (com revisão);
+  ///   `sessao` deixa a ficha intacta.
+  void swapSessionExercise(int exIdx, String toId,
+      {String? toEq,
+      String? reason,
+      String note = '',
+      EscopoSubstituicao escopo = EscopoSubstituicao.sessao}) {
     final s = session;
     final to = exerciseById(toId);
-    if (s == null || to == null || exIdx < 0 || exIdx >= s.exercises.length || inSession(toId)) return;
+    if (s == null || to == null || exIdx < 0 || exIdx >= s.exercises.length) return;
     final from = s.exercises[exIdx];
+    if (toId != from.id && inSession(toId)) return;
+    if (toId == from.id) {
+      setSessionEquipment(exIdx, toEq, reason: reason, note: note, escopo: escopo);
+      return;
+    }
     final left = from.sets.where((st) => !st.done && st.counts).length;
     final started = from.sets.any((st) => st.done);
     final count = left > 0 ? left : null;
-    final next = SessionExercise(to.id, to.name, to.primary,
-        started ? _withSides(toId, _workingOpeners(toId, count: count)) : _openingSets(toId, count: count),
+    final sets = withEquipment(toEq,
+        () => started ? _withSides(toId, _workingOpeners(toId, count: count)) : _openingSets(toId, count: count));
+    final next = SessionExercise(to.id, to.name, to.primary, sets,
         linkedNext: from.linkedNext,
         jumpNext: from.jumpNext,
         swappedFrom: from.swappedFrom ?? from.id,
-        slot: from.slot);
+        slot: from.slot,
+        eq: toEq,
+        plannedEq: from.plannedEq,
+        reason: reason,
+        scope: escopo.name);
     if (started) {
       from.sets.removeWhere((st) => !st.done);
       _unchain(from);
@@ -1967,8 +2012,114 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
       s.exercises[exIdx] = next;
       s.currentIndex = exIdx;
     }
+    _gtRecordSwap(s, from.routineSlot, from.swappedFrom ?? from.id, from.plannedEq, toId, toEq, reason, note, escopo);
+    if (escopo == EscopoSubstituicao.ficha) _gtSwapIntoRoutine(s, next, toId, toEq);
     persistNow();
     notifyListeners();
+  }
+
+  /// Troca só o aparelho do exercício [exIdx]. As séries ainda não feitas recebem as cargas do
+  /// histórico do NOVO aparelho (sem histórico: as do exercício sem cargas herdadas).
+  void setSessionEquipment(int exIdx, String? eqId,
+      {String? reason, String note = '', EscopoSubstituicao escopo = EscopoSubstituicao.sessao}) {
+    final s = session;
+    if (s == null || exIdx < 0 || exIdx >= s.exercises.length) return;
+    final e = s.exercises[exIdx];
+    if (e.eq == eqId && escopo == EscopoSubstituicao.sessao) return;
+    final changed = e.eq != eqId;
+    final undone = e.sets.where((st) => !st.done && st.counts).length;
+    if (changed) {
+      e.eq = eqId;
+      if (undone > 0) {
+        final fresh = withEquipment(eqId, () => _withSides(e.id, _workingOpeners(e.id, count: undone, nth: nthInSession(e))));
+        var k = 0;
+        for (var i = 0; i < e.sets.length && k < fresh.length; i++) {
+          final st = e.sets[i];
+          if (st.done || !st.counts) continue;
+          e.sets[i] = fresh[k++];
+        }
+      }
+      e.reason = reason;
+      e.scope = escopo.name;
+      _gtRecordSwap(s, e.routineSlot, e.swappedFrom ?? e.id, e.plannedEq, e.id, eqId, reason, note, escopo);
+    }
+    final rid = s.routineId;
+    if (escopo == EscopoSubstituicao.ficha && rid != null && routineById(rid)?.exerciseIds.contains(e.routineSlot) == true) {
+      final r = routineById(rid)!;
+      gtRegisterRevision(r, 'antes-da-alteracao');
+      final m = gt3.fichaAparelho.putIfAbsent(rid, () => {});
+      if (eqId == null) {
+        m.remove(e.routineSlot);
+      } else {
+        m[e.routineSlot] = eqId;
+      }
+      gtRegisterRevision(r, 'substituicao-permanente');
+    }
+    persistNow();
+    notifyListeners();
+  }
+
+  /// "Deixar para depois": leva o exercício para o fim da fila de pendentes (o planejado não muda).
+  void postponeSessionExercise(int exIdx) {
+    final s = session;
+    if (s == null || exIdx < 0 || exIdx >= s.exercises.length) return;
+    final e = s.exercises[exIdx];
+    _unchain(e);
+    s.exercises.removeAt(exIdx);
+    s.exercises.add(e);
+    var next = s.exercises.indexWhere((x) => x.hasUndone);
+    if (next < 0) next = s.exercises.length - 1;
+    s.currentIndex = next;
+    persistNow();
+    notifyListeners();
+  }
+
+  /// Exercícios ainda com séries por fazer (para "Voltar a um pendente").
+  List<int> get pendingSessionExercises {
+    final s = session;
+    if (s == null) return const [];
+    return [for (var i = 0; i < s.exercises.length; i++) if (s.exercises[i].hasUndone) i];
+  }
+
+  void goToSessionExercise(int exIdx) {
+    final s = session;
+    if (s == null || exIdx < 0 || exIdx >= s.exercises.length) return;
+    _advanceTimer?.cancel();
+    s.currentIndex = exIdx;
+    _persist();
+    notifyListeners();
+  }
+
+  void _gtRecordSwap(WorkoutSession s, String slot, String planEx, String? planEq, String toEx, String? toEq,
+      String? reason, String note, EscopoSubstituicao escopo) {
+    gt3.registrarSubstituicao(Substituicao(
+      id: gtNewId('sub'),
+      at: DateTime.now(),
+      fichaId: s.routineId,
+      slot: s.routineId == null ? null : slot,
+      planejadoEx: planEx,
+      planejadoEq: planEq,
+      realizadoEx: toEx,
+      realizadoEq: toEq,
+      motivo: reason,
+      obs: note,
+      escopo: escopo,
+    ));
+  }
+
+  void _gtSwapIntoRoutine(WorkoutSession s, SessionExercise next, String toId, String? toEq) {
+    final rid = s.routineId;
+    final r = rid == null ? null : routineById(rid);
+    final slot = next.slot ?? next.swappedFrom;
+    if (r == null || slot == null || !r.exerciseIds.contains(slot)) return;
+    gtRegisterRevision(r, 'antes-da-alteracao');
+    final made = replaceRoutineExercise(r.id, slot, toId, beside: true);
+    if (made == null) return;
+    final eqs = gt3.fichaAparelho.putIfAbsent(r.id, () => {})..remove(slot);
+    if (toEq != null) eqs[made] = toEq;
+    gt3.fichaMeta[r.id]?.remove(slot);
+    next.slot = made;
+    gtRegisterRevision(r, 'substituicao-permanente');
   }
 
   List<Exercise> sessionSuggestions() {
@@ -2044,10 +2195,19 @@ mixin WorkoutState on FitCore, SettingsState, LibraryState, PlacesState, StatsSt
       for (final e in s.exercises) {
         final doneSets = e.sets.where((st) => st.done).map((st) => st.logged).toList();
         if (doneSets.isNotEmpty) {
-          logged.add(LoggedExercise(e.id, e.name, e.primary, doneSets, incline: lastIncline(e.id)));
+          logged.add(LoggedExercise(e.id, e.name, e.primary, doneSets,
+              incline: lastIncline(e.id),
+              eq: e.eq,
+              swappedFrom: e.swappedFrom,
+              plannedEq: e.plannedEq,
+              reason: e.reason,
+              scope: e.scope,
+              slot: e.slot));
         }
       }
-      final entry = LoggedSession(s.loggedAt ?? DateTime.now(), s.summaryDuration ?? 0, logged, routineId: s.routineId, name: s.name, deload: s.deload);
+      final entry = LoggedSession(s.loggedAt ?? DateTime.now(), s.summaryDuration ?? 0, logged, routineId: s.routineId, name: s.name, deload: s.deload)
+        ..gid = s.gid ?? gtNewId('ses')
+        ..planRev = s.planRev;
       final rated = _checkInBefore;
       if (rated != null) {
         entry.sleep = rated.sleep;

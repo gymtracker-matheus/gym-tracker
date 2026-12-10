@@ -1394,7 +1394,9 @@ mixin StatsState on FitCore, ToolsState, LibraryState, SettingsState, TimelineSt
   }
 
   List<LoggedSet> lastSetsFor(String id, [int nth = 0]) {
-    final h = exerciseHistory(id);
+    var h = exerciseHistory(id);
+    final f = gtEquipmentFor(id, nth);
+    if (f.on) h = [for (final e in h) if (e.ex.eq == f.eq) e];
     if (h.isEmpty) return const [];
     final light = _lightExercises;
     var at = h.indexWhere((e) => !light.contains(e.ex));

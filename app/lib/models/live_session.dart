@@ -60,7 +60,14 @@ class SessionSet {
 
 class SessionExercise {
   SessionExercise(this.id, this.name, this.primary, this.sets,
-      {this.linkedNext = false, this.jumpNext = false, this.swappedFrom, this.slot});
+      {this.linkedNext = false,
+      this.jumpNext = false,
+      this.swappedFrom,
+      this.slot,
+      this.eq,
+      this.plannedEq,
+      this.reason,
+      this.scope});
   final String id;
   final String name;
   final String primary;
@@ -69,6 +76,13 @@ class SessionExercise {
   bool jumpNext;
   final String? swappedFrom;
   String? slot;
+
+  /// GYM TRACKER R003: aparelho usado (id `apa-…`), aparelho planejado na ficha,
+  /// motivo e escopo ('sessao' | 'ficha') da substituição.
+  String? eq;
+  String? plannedEq;
+  String? reason;
+  String? scope;
 
   String get routineSlot => slot ?? swappedFrom ?? id;
 
@@ -83,6 +97,10 @@ class SessionExercise {
         if (jumpNext) 'j': true,
         if (swappedFrom != null) 'sw': swappedFrom,
         if (slot != null) 'sl': slot,
+        if (eq != null) 'eq': eq,
+        if (plannedEq != null) 'peq': plannedEq,
+        if (reason != null) 'mot': reason,
+        if (scope != null) 'esc': scope,
       };
   factory SessionExercise.fromJson(Map<String, dynamic> j) => SessionExercise(
         j['id'] as String,
@@ -93,6 +111,10 @@ class SessionExercise {
         jumpNext: j['j'] as bool? ?? false,
         swappedFrom: j['sw'] as String?,
         slot: j['sl'] as String?,
+        eq: j['eq'] as String?,
+        plannedEq: j['peq'] as String?,
+        reason: j['mot'] as String?,
+        scope: j['esc'] as String?,
       );
 }
 
@@ -116,6 +138,10 @@ class WorkoutSession {
   int? summaryDuration;
   DateTime? lastDoneAt;
   int? lastDoneElapsed;
+
+  /// R003: id estável da sessão e número da revisão da ficha usada.
+  String? gid;
+  int? planRev;
 
   int? get restRemaining {
     final frozen = restFrozen;
@@ -150,6 +176,8 @@ class WorkoutSession {
         'sd': summaryDuration,
         if (lastDoneAt != null) 'ld': lastDoneAt!.toIso8601String(),
         if (lastDoneElapsed != null) 'le': lastDoneElapsed,
+        if (gid != null) 'gid': gid,
+        if (planRev != null) 'prv': planRev,
       };
 
   factory WorkoutSession.fromJson(Map<String, dynamic> j) => WorkoutSession()
@@ -170,5 +198,7 @@ class WorkoutSession {
     ..summarySets = (j['ss'] as num?)?.toInt()
     ..summaryDuration = (j['sd'] as num?)?.toInt()
     ..lastDoneAt = DateTime.tryParse((j['ld'] as String?) ?? '')
-    ..lastDoneElapsed = (j['le'] as num?)?.toInt();
+    ..lastDoneElapsed = (j['le'] as num?)?.toInt()
+    ..gid = j['gid'] as String?
+    ..planRev = (j['prv'] as num?)?.toInt();
 }

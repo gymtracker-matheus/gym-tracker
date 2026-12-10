@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../gym_tracker/ui/gt_exercise_section.dart';
 import '../app/desktop.dart';
 import '../l10n/l10n.dart';
 import '../models/exercise.dart';
@@ -200,6 +201,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
         _settingsRow(context, gc, ex),
       ],
       const SizedBox(height: 20),
+      GtExerciseSection(exId: ex.id), // GYM TRACKER R003
       if (pr != null) ...[
         Container(
           padding: const EdgeInsets.all(18),

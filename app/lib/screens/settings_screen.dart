@@ -13,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../gym_tracker/ui/gt_strings.dart';
 import '../app/desktop.dart';
 import '../l10n/l10n.dart';
 import '../models/profile.dart';
@@ -2573,7 +2574,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
             right: 0,
             top: 128,
             child: Row(children: [
-              if (photo) remove(t.removePhoto, () => _up(fit.clearProfilePhoto)),
+              if (photo) remove(t.removePhoto, _removePhoto),
               if (photo && banner != null) Text('  ·  ', style: AppTheme.f(12, color: gc.textTertiary)),
               if (banner != null) remove(t.removeCover, () => _up(fit.clearProfileBanner)),
             ]),
@@ -2636,7 +2637,38 @@ class _ProfileSheetState extends State<_ProfileSheet> {
     if (shot == null) return;
     final bytes = await shot.readAsBytes();
     if (!mounted) return;
-    _up(() => fit.setProfilePhoto(bytes));
+    await fit.setProfilePhoto(bytes);
+    if (mounted) setState(() {});
+  }
+
+  // R003: remover a foto pede confirmação e pode ser desfeito. A imagem continua guardada
+  // (Dados e segurança › Fotos de perfil guardadas).
+  Future<void> _removePhoto() async {
+    final ok = await askConfirm(
+      context,
+      title: kGtRemovePhotoTitle,
+      body: kGtRemovePhotoBody,
+      confirmLabel: kGtRemove,
+      cancelLabel: kGtCancel,
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    final before = fit.clearProfilePhoto();
+    setState(() {});
+    final m = ScaffoldMessenger.maybeOf(context);
+    m?.hideCurrentSnackBar();
+    m?.showSnackBar(SnackBar(
+      key: const Key('gt-photo-removed'),
+      content: const Text(kGtPhotoRemoved),
+      duration: const Duration(seconds: 8),
+      action: SnackBarAction(
+        label: kGtUndo,
+        onPressed: () {
+          fit.restoreProfilePhoto(before);
+          if (mounted) setState(() {});
+        },
+      ),
+    ));
   }
 
   Widget _badgeDots(GymColors gc) {

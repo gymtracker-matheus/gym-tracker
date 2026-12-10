@@ -13,6 +13,7 @@ class Profile {
     this.activity = 1.55,
     this.weeklyGoal = 4,
     this.photo = '',
+    this.photoRef = '',
     this.handle = '',
     this.badge = 'blue',
     this.banner = '',
@@ -31,6 +32,9 @@ class Profile {
   double activity;
   int weeklyGoal;
   String photo;
+
+  /// R003: id da mesma foto no armazenamento de imagens (cópia independente, verificada).
+  String photoRef;
   String handle;
   String badge;
   String banner;
@@ -47,6 +51,7 @@ class Profile {
         'act': activity,
         'goal': weeklyGoal,
         if (photo.isNotEmpty) 'photo': photo,
+        if (photoRef.isNotEmpty) 'photoRef': photoRef,
         if (handle.isNotEmpty) 'handle': handle,
         'badge': badge,
         if (banner.isNotEmpty) 'banner': banner,
@@ -63,6 +68,7 @@ class Profile {
         activity: (j['act'] as num?)?.toDouble() ?? 1.55,
         weeklyGoal: (j['goal'] as num?)?.toInt() ?? 4,
         photo: (j['photo'] as String?) ?? '',
+        photoRef: (j['photoRef'] as String?) ?? '',
         handle: (j['handle'] as String?) ?? '',
         badge: (j['badge'] as String?) ?? 'blue',
         banner: (j['banner'] as String?) ?? '',

@@ -89,7 +89,7 @@ class _TouchDiagnosticsScreenState extends State<TouchDiagnosticsScreen> {
       'flutter-view topo=${_info['viewTop']} altura=${_info['viewH']} · dpr=${_info['dpr']} · '
           'instalado=${_info['standalone']}',
       'área segura css=${_info['safeRaw']} usada: topo=${_info['safeTop']} base=${_info['safeBottom']} '
-          'já abaixo da barra=${_info['letterboxed']}',
+          'faixa inferior vazia (iOS)=${_info['bottomGap']}',
       'MediaQuery padding topo=${mq.padding.top.toStringAsFixed(1)} base=${mq.padding.bottom.toStringAsFixed(1)} · tamanho=${mq.size.width.toStringAsFixed(0)}×${mq.size.height.toStringAsFixed(0)}',
       'viewport="${_info['viewport']}" · correções=${_info['viewportFixes']} · rolagens desfeitas=${_info['scrollResets']}',
     ];

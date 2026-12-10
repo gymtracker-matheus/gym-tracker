@@ -361,7 +361,15 @@ mixin LibraryState on FitCore {
       final from = s.exercises[i];
       final j = s.exercises.indexWhere((e) => e.id == toId);
       if (j < 0) {
-        s.exercises[i] = LoggedExercise(to.id, to.name, to.primary, from.sets, incline: from.incline, kcal: from.kcal);
+        s.exercises[i] = LoggedExercise(to.id, to.name, to.primary, from.sets,
+            incline: from.incline,
+            kcal: from.kcal,
+            eq: from.eq,
+            swappedFrom: from.swappedFrom,
+            plannedEq: from.plannedEq,
+            reason: from.reason,
+            scope: from.scope,
+            slot: from.slot);
       } else {
         s.exercises[j].sets.addAll(from.sets);
         s.exercises.removeAt(i);
@@ -602,4 +610,166 @@ mixin LibraryState on FitCore {
   }
 
   bool isCustom(String id) => customExercises.any((e) => e.id == id);
+
+  // ---------------------------------------------------------------------------------------
+  // GYM TRACKER R003: aparelhos reais da academia, apelidos e alternativas de exercícios.
+  // ---------------------------------------------------------------------------------------
+
+  List<Aparelho> get equipmentList => gt3.visiveis(arquivados: true);
+
+  Aparelho? equipmentById(String? id) => gt3.aparelho(id);
+
+  String addEquipment(Aparelho a) {
+    gt3.aparelhos.add(a);
+    _persist();
+    notifyListeners();
+    return a.id;
+  }
+
+  void updateEquipment(Aparelho a) {
+    final i = gt3.aparelhos.indexWhere((x) => x.id == a.id);
+    if (i < 0) return;
+    a.atualizadoEm = DateTime.now();
+    gt3.aparelhos[i] = a;
+    _persist();
+    notifyListeners();
+  }
+
+  String duplicateEquipment(String id) {
+    final a = gt3.aparelho(id);
+    if (a == null) return '';
+    final c = a.duplicado(gtNewId('apa'));
+    gt3.aparelhos.add(c);
+    _persist();
+    notifyListeners();
+    return c.id;
+  }
+
+  void archiveEquipment(String id, bool archived) {
+    final a = gt3.aparelho(id);
+    if (a == null) return;
+    a.arquivado = archived;
+    a.atualizadoEm = DateTime.now();
+    _persist();
+    notifyListeners();
+  }
+
+  /// Quantas vezes o aparelho aparece em treinos registrados, fichas e substituições.
+  int equipmentUses(String id) {
+    var n = 0;
+    for (final s in sessions) {
+      for (final e in s.exercises) {
+        if (e.eq == id || e.plannedEq == id) n++;
+      }
+    }
+    for (final m in gt3.fichaAparelho.values) {
+      if (m.containsValue(id)) n++;
+    }
+    for (final x in gt3.substituicoes) {
+      if (x.planejadoEq == id || x.realizadoEq == id) n++;
+    }
+    for (final l in gt3.revisoes.values) {
+      for (final r in l) {
+        if (((r.ficha['aparelhos'] as Map?) ?? const {}).containsValue(id)) {
+          n++;
+          break;
+        }
+      }
+    }
+    return n;
+  }
+
+  /// Exclui o aparelho. Se ele é citado no histórico, fica guardado como "excluído" (some das
+  /// listas e das fichas futuras; os treinos antigos continuam mostrando o nome).
+  /// Retorna true se foi removido por completo.
+  bool deleteEquipment(String id) {
+    final a = gt3.aparelho(id);
+    if (a == null) return false;
+    for (final m in gt3.fichaAparelho.values) {
+      m.removeWhere((_, v) => v == id);
+    }
+    gt3.fichaAparelho.removeWhere((_, m) => m.isEmpty);
+    final full = equipmentUses(id) == 0;
+    if (full) {
+      gt3.aparelhos.remove(a);
+    } else {
+      a.excluido = true;
+      a.atualizadoEm = DateTime.now();
+    }
+    _persist();
+    notifyListeners();
+    return full;
+  }
+
+  Future<bool> setEquipmentPhoto(String id, Uint8List? bytes) async {
+    final a = gt3.aparelho(id);
+    if (a == null) return false;
+    if (bytes == null) {
+      a.foto = ''; // a imagem continua no armazenamento de imagens
+    } else {
+      final r = await GtMedia.instance.put(bytes, kind: 'aparelho');
+      a.foto = r.id;
+      if (!r.stored) {
+        saveStatus.notices.add('A foto do aparelho ficou só na memória (${r.error}). Tente de novo.');
+      }
+    }
+    a.atualizadoEm = DateTime.now();
+    persistNow();
+    notifyListeners();
+    return true;
+  }
+
+  /// Histórico de um aparelho (mais recente primeiro).
+  List<({DateTime date, LoggedExercise ex})> equipmentHistory(String id) {
+    final out = <({DateTime date, LoggedExercise ex})>[];
+    for (final s in sessions) {
+      for (final e in s.exercises) {
+        if (e.eq == id) out.add((date: s.date, ex: e));
+      }
+    }
+    out.sort((a, b) => b.date.compareTo(a.date));
+    return out;
+  }
+
+  /// Histórico de um exercício num aparelho específico (null = sem aparelho).
+  List<({DateTime date, LoggedExercise ex})> exerciseEquipmentHistory(String exId, String? eqId) {
+    final out = <({DateTime date, LoggedExercise ex})>[];
+    for (final s in sessions) {
+      for (final e in s.exercises) {
+        if (e.id == exId && e.eq == eqId) out.add((date: s.date, ex: e));
+      }
+    }
+    out.sort((a, b) => b.date.compareTo(a.date));
+    return out;
+  }
+
+  List<String> exerciseAliases(String exId) => gt3.apelidosDe(exId);
+
+  void setExerciseAliases(String exId, List<String> names) {
+    final clean = <String>[];
+    for (final n in names) {
+      final v = n.trim();
+      if (v.isNotEmpty && !clean.any((c) => c.toLowerCase() == v.toLowerCase())) clean.add(v);
+    }
+    if (clean.isEmpty) {
+      gt3.apelidos.remove(exId);
+    } else {
+      gt3.apelidos[exId] = clean;
+    }
+    _persist();
+    notifyListeners();
+  }
+
+  List<String> exerciseAlternatives(String exId) => gt3.alternativas[exId] ?? const [];
+
+  void setExerciseAlternatives(String exId, List<String> ids) {
+    final clean = [for (final i in ids.toSet()) if (i != exId) i];
+    if (clean.isEmpty) {
+      gt3.alternativas.remove(exId);
+    } else {
+      gt3.alternativas[exId] = clean;
+    }
+    _persist();
+    notifyListeners();
+  }
 }

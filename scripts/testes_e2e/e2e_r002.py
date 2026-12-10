@@ -590,9 +590,11 @@ def r002_suite(r: Runner):
         title = r.page.title()
         meta = r.page.evaluate("() => document.querySelector('meta[name=gt-revision]').content")
         man = json.loads(urllib.request.urlopen(r.server.url + 'manifest.json', timeout=10).read().decode('utf-8'))
+        rev_build = json.loads(urllib.request.urlopen(r.server.url + 'gt_build_info.json', timeout=10)
+                               .read().decode('utf-8'))["revisao"]
         ok = title == "GYM TRACKER" and man["short_name"] == "GYM TRACKER" and man["display"] == "standalone" \
-            and meta.startswith("R002") and st["revision"].startswith("R002")
-        r.record("Identidade: nome GYM TRACKER, manifesto standalone, revisão R002 visível", ok,
+            and meta == rev_build and st["revision"] == rev_build
+        r.record("Identidade: nome GYM TRACKER, manifesto standalone, revisão da build visível", ok,
                  f"título={title} manifesto={man['name']} revisão={meta}")
         r.record("Perfil inicial neutro (não 'InlitX')", st["profileName"] not in ("InlitX", ""), f"perfil={st['profileName']}")
         r.record("Tema automático (sistema) por padrão", st["theme"] == "system", f"tema={st['theme']}")
@@ -615,18 +617,21 @@ def r002_suite(r: Runner):
     def t_split_edit():
         before = r.state()
         today = str(time.localtime().tm_wday + 1)
-        r.hook("assignDay", json.dumps([int(today), "fic-3"]))
-        r.hook("renameRoutine", json.dumps({"routine": "fic-3", "name": "Ficha Fictícia 3 (renomeada)"}))
+        # R003: a ficha escolhida precisa ser DIFERENTE da ficha de hoje na divisão fictícia
+        # (antes era sempre fic-3; numa quarta-feira a alteração não alterava nada).
+        alvo3 = "fic-3" if before["todayRoutine"] != "fic-3" else "fic-4"
+        r.hook("assignDay", json.dumps([int(today), alvo3]))
+        r.hook("renameRoutine", json.dumps({"routine": alvo3, "name": "Ficha Fictícia (renomeada)"}))
         r.wait_saved()
         r.goto()
-        st = r.wait_state(lambda s: s["todayRoutine"] == "fic-3", 30)
-        ok = st["weeklyPlan"][today] == "fic-3" and any(x["name"].endswith("(renomeada)") for x in st["routines"])
+        st = r.wait_state(lambda s: s["todayRoutine"] == alvo3, 30)
+        ok = st["weeklyPlan"][today] == alvo3 and any(x["name"].endswith("(renomeada)") for x in st["routines"])
         r.record("Edição da divisão persiste após recarga (dia remanejado, ficha renomeada)", ok,
                  f"dia {today} → {st['weeklyPlan'].get(today)}")
         # reimportação da mesma divisão: mantém escolhas do usuário
         res = r.hook("importSplit", FIXTURE_SPLIT.read_text(encoding="utf-8"))["value"]
         st2 = r.state()
-        ok = res["ok"] and int(today) in res["kept"] and st2["weeklyPlan"][today] == "fic-3" \
+        ok = res["ok"] and int(today) in res["kept"] and st2["weeklyPlan"][today] == alvo3 \
             and len([x for x in st2["routines"] if x["id"].startswith("fic-")]) == 7
         r.record("Reimportar a divisão preserva alterações do usuário (sem duplicar)", ok, f"resultado={res}")
         bad = r.hook("importSplit", '{"dados":{"divisao":{"id":"x","dias":[{"dia_semana":9}]}}}')["value"]
@@ -634,7 +639,7 @@ def r002_suite(r: Runner):
         r.record("Divisão inválida rejeitada sem alterar dados", (not bad["ok"]) and st3["weeklyPlan"] == st2["weeklyPlan"],
                  f"erros={bad.get('errors')}")
         # fichas independentes
-        livres = [f"fic-{i}" for i in range(1, 8) if f"fic-{i}" not in (before["todayRoutine"], "fic-3")]
+        livres = [f"fic-{i}" for i in range(1, 8) if f"fic-{i}" not in (before["todayRoutine"], alvo3)]
         alvo, outras = livres[0], livres[1:]
         r.hook("addToRoutine", json.dumps({"routine": alvo}))
         st4 = r.wait_saved()

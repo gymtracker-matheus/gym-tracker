@@ -10,6 +10,8 @@ import 'package:flutter/services.dart';
 
 import '../widgets/glass.dart';
 import '../gym_tracker/persistence/gt_persistence.dart';
+import '../gym_tracker/media/gt_media.dart';
+import '../gym_tracker/r003/gt_data.dart';
 import '../catalog/exercise_catalog.dart';
 import '../catalog/program_templates.dart';
 import '../l10n/l10n.dart';
@@ -88,6 +90,10 @@ class FitState extends FitCore
 
   FitState() {
     setLoad = loadOf;
+    gtExtraNames = (id) => [
+          ...gt3.apelidosDe(id),
+          for (final a in gt3.aparelhosDe(id, arquivados: true)) ...[a.nome, if (a.apelido.isNotEmpty) a.apelido],
+        ];
   }
 
   final Map<SoundGroup, String> notifSoundNames = {};
@@ -175,6 +181,7 @@ class FitState extends FitCore
       _loadNotes(data);
       _loadPlaces(data);
       _loadGymPasses(data);
+      gt3.loadJson(data['gt3']);
       checkins
         ..clear()
         ..addAll(((data['checkins'] as List?) ?? []).cast<String>());
@@ -765,6 +772,7 @@ class FitState extends FitCore
         'health': healthJson(),
         if (circuits.isNotEmpty) 'circuits': circuitsJson(),
         if (gtMeta.isNotEmpty) 'gt': gtMeta,
+        if (!gt3.isEmpty) 'gt3': gt3.toJson(),
         if (session != null && !session!.complete) ...{
           'live': session!.toJson(),
           'liveStart': _runningSince?.toIso8601String(),
@@ -902,6 +910,7 @@ class FitState extends FitCore
     sessionPicks.clear();
     selectedMuscles.clear();
     profile = Profile();
+    gt3.loadJson(null);
     showFocus = true;
     showRecommended = true;
     textSize = 'normal';
@@ -1057,6 +1066,7 @@ class FitState extends FitCore
     loadHealth((map['health'] as Map?)?.cast<String, dynamic>());
     loadCircuits(map['circuits'] as List?);
     gtMeta = _mergeGtMeta(gtMeta, (map['gt'] as Map?)?.cast<String, dynamic>());
+    if (map.containsKey('gt3')) gt3.loadJson(map['gt3']);
     _seedCalculatorsFromProfile();
     _loading = false;
     _persist();

@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../gym_tracker/ui/gt_strings.dart';
+import '../gym_tracker/ui/equipment_screens.dart';
 import '../app/desktop.dart';
 import '../catalog/exercise_catalog.dart';
 import '../l10n/l10n.dart';
@@ -199,7 +201,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
               ),
               Positioned(
                 left: 20,
-                right: 20 + _btn + 12 + (_btn + 8) * 2 * p,
+                right: 20 + _btn + 12 + (_btn + 8) * (2 * p < 1 ? 1 : 2 * p),
                 top: pad + 12 + 6 * p,
                 child: IgnorePointer(
                   child: Column(
@@ -222,6 +224,22 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
                   ),
                 ),
               ),
+              // GYM TRACKER R003: aparelhos reais da academia.
+              if (p < 0.4)
+                Positioned(
+                  left: plusX - _btn - 8,
+                  top: pad + 12,
+                  child: Opacity(
+                    opacity: (1 - p / 0.4).clamp(0.0, 1.0),
+                    child: RoundAction(
+                      key: const Key('gt-open-equipment'),
+                      size: _btn,
+                      label: kGtEquipment,
+                      onTap: () => openEquipmentList(context),
+                      child: Icon(PhosphorIconsRegular.barbell, size: 17, color: gc.text),
+                    ),
+                  ),
+                ),
               Positioned(
                 left: plusX,
                 top: pad + 12,
