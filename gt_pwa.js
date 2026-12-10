@@ -15,7 +15,7 @@
     standalone: (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true,
     online: navigator.onLine,
     wakeLockSupported: 'wakeLock' in navigator, wakeLockActive: false,
-    safeTop: 0, safeRight: 0, safeBottom: 0, safeLeft: 0,
+    safeTop: 0, safeRight: 0, safeBottom: 0, safeLeft: 0, bottomGap: 0,
     error: null
   };
   var sessionActive = false, applying = false, reg = null, sentinel = null, wantWake = false;
@@ -123,7 +123,7 @@
       vvW: vv ? num(vv.width) : null, vvH: vv ? num(vv.height) : null, vvTop: vv ? num(vv.offsetTop) : null,
       vvScale: vv ? num(vv.scale) : null, scrollY: window.scrollY,
       viewTop: r ? num(r.top) : null, viewH: r ? num(r.height) : null,
-      safeRaw: safeRaw, safeTop: state.safeTop, safeBottom: state.safeBottom, letterboxed: letterboxed,
+      safeRaw: safeRaw, safeTop: state.safeTop, safeBottom: state.safeBottom, bottomGap: bottomGap,
       viewport: meta ? meta.getAttribute('content') : '', viewportFixes: viewportFixes, scrollResets: scrollResets,
       pointer: lastPointer
     };
@@ -198,12 +198,27 @@
   // "black-translucent" o app desenharia sob o relógio e a barra de início do iPhone.
   // Lê env(safe-area-inset-*) por um elemento de medição e repassa ao app.
   // Em testes, ?gt_safe=topo,direita,baixo,esquerda simula um iPhone.
-  var safeProbe = null, safeRaw = null, letterboxed = false;
+  // R003 — WebKit 301108 (iOS 26, app instalado, "black-translucent" + viewport-fit=cover): a
+  // janela abre MAIS BAIXA que a tela pela altura da barra de status, mas continua presa ao
+  // TOPO da tela (sob a barra de status); a faixa que falta fica EMBAIXO e nada é desenhado
+  // nela. A R002-P02 supunha o contrário (janela já abaixo da barra) e zerava a área superior:
+  // o cabeçalho ia para baixo da barra de status (desfocado pelo efeito do iOS) e sobrava uma
+  // faixa vazia sob a navegação. Agora:
+  //  1. a área superior medida (env) é SEMPRE respeitada — o conteúdo nunca fica sob a barra;
+  //  2. o CSS do index.html estende o documento até a altura real da tela no modo instalado,
+  //     o que faz o iOS ampliar a janela (resize) e eliminar a faixa;
+  //  3. se a faixa persistir, ela é medida (altura da tela − altura da janela, em retrato) e
+  //     descontada da área inferior: a barra de início fica dentro da faixa, fora da janela.
+  // Tudo por medida, sem valores por modelo.
+  var safeProbe = null, safeRaw = null, bottomGap = 0;
+  var sim = TEST_PARAMS && /[?&]gt_safe=([0-9.,]+)/.exec(location.search);
+  var simStandalone = TEST_PARAMS && /[?&]gt_standalone=1/.test(location.search);
+  if (simStandalone) state.standalone = true;
   function measureSafe() {
-    var sim = TEST_PARAMS && /[?&]gt_safe=([0-9.,]+)/.exec(location.search);
     var v;
     if (sim) {
       v = sim[1].split(',').map(function (x) { return parseFloat(x) || 0; });
+      safeRaw = v.slice();
     } else {
       if (!safeProbe) {
         safeProbe = document.createElement('div');
@@ -215,21 +230,20 @@
       var cs = getComputedStyle(safeProbe);
       v = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(function (x) { return parseFloat(x) || 0; });
       safeRaw = v.slice();
-      // iOS 26+ instalado (WebKit 313800): o sistema às vezes já posiciona a página abaixo da
-      // barra de status (janela mais baixa que a tela pela altura da barra) e, mesmo assim,
-      // env(safe-area-inset-top) informa a barra: aplicar os dois dobraria a faixa superior.
-      // Decisão por medida, não por modelo: em retrato, se faltam na janela pelo menos os pixels
-      // da área superior, a página já está abaixo da barra.
-      var portrait = window.innerHeight >= window.innerWidth;
-      var screenH = Math.max(screen.width, screen.height);
-      letterboxed = state.standalone && portrait && v[0] > 0 && (screenH - window.innerHeight) >= v[0] - 1;
-      if (letterboxed) v[0] = 0;
     }
-    var n = { safeTop: v[0] || 0, safeRight: v[1] || 0, safeBottom: v[2] || 0, safeLeft: v[3] || 0 };
+    var portrait = window.innerHeight >= window.innerWidth;
+    var screenH = Math.max(screen.width, screen.height);
+    var gap = state.standalone && portrait ? Math.max(0, screenH - window.innerHeight) : 0;
+    // Só uma faixa do tamanho da área superior é a falha do iOS (teclado, barras do Safari etc.
+    // não entram: fora do modo instalado gap = 0, e o teclado não altera innerHeight no iOS).
+    bottomGap = gap > 0 && v[0] > 0 && Math.abs(gap - v[0]) <= 2 ? gap : 0;
+    if (bottomGap > 0) v[2] = Math.max(0, v[2] - bottomGap);
+    var n = { safeTop: v[0] || 0, safeRight: v[1] || 0, safeBottom: v[2] || 0, safeLeft: v[3] || 0, bottomGap: bottomGap };
     if (n.safeTop !== state.safeTop || n.safeRight !== state.safeRight || n.safeBottom !== state.safeBottom ||
-        n.safeLeft !== state.safeLeft) set(n);
+        n.safeLeft !== state.safeLeft || n.bottomGap !== state.bottomGap) set(n);
   }
   measureSafe();
+  [400, 900, 1600, 3000].forEach(function (ms) { setTimeout(measureSafe, ms); });
   window.addEventListener('resize', measureSafe);
   window.addEventListener('orientationchange', function () { setTimeout(measureSafe, 300); });
   window.addEventListener('flutter-first-frame', measureSafe);

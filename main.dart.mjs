@@ -530,6 +530,7 @@ class CompiledApp {
       _1404: (s, p, i) => s.lastIndexOf(p, i),
       _1405: (string, token) => string.split(token),
       _1406: Object.is,
+      _1409: (o, t) => typeof o === t,
       _1410: (o, c) => o instanceof c,
       _1411: o => Object.keys(o),
       _1414: (o, a) => o + a,
